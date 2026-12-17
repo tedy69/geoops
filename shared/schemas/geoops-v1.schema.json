@@ -176,6 +176,12 @@
         },
         "categories": { "type": "array", "items": { "$ref": "#/$defs/groupCount" } },
         "regions": { "type": "array", "items": { "$ref": "#/$defs/groupCount" } },
+        "valueTotals": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["unit", "total"],
+            "properties": { "unit": { "$ref": "#/$defs/unit" }, "total": { "type": ["number", "null"] } }
+          }
+        },
         "markers": {
           "type": "array", "items": {
             "type": "object", "additionalProperties": false, "required": ["activityId", "coordinates"],
