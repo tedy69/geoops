@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GeoOps",
+  "version": "0.1.0",
+  "identifier": "com.geoops.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "GeoOps",
+      "width": 1024,
+      "height": 768,
+      "minWidth": 480,
+      "minHeight": 420
+    }],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["../../shared/branding/app-icon.png"],
+    "resources": {
+      "../../shared/datasets/demo.json": "data/datasets/demo.json",
+      "../../shared/map-styles/": "data/map-styles/",
+      "../../shared/resources.json": "data/resources.json",
+      "../../shared/fonts/OFL.txt": "data/licenses/plus-jakarta-sans.txt"
+    }
+  }
+}

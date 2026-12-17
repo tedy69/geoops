@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GeoOps</string>
+    <string name="workspace">Operations workspace</string>
+    <string name="bundled_dataset">Bundled dataset</string>
+    <string name="loading_dataset">Loading dataset details…</string>
+    <string name="dataset_error">Couldn’t open the bundled dataset details.</string>
+    <string name="retry">Retry</string>
+    <string name="source">Source</string>
+    <string name="synthetic_dataset">Synthetic dataset</string>
+    <string name="local_dataset">Local dataset</string>
+    <string name="display_time">Display time</string>
+    <string name="display_zone">%1$s (WIB)</string>
+    <string name="data_provenance">Data provenance</string>
+    <string name="hide_provenance">Hide data provenance</string>
+</resources>
