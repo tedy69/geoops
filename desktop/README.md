@@ -24,6 +24,9 @@ Run Rust checks from `desktop/src-tauri/` after `pnpm build`.
 cargo fmt --check
 cargo check --locked
 cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
 The shell reads generated demo metadata from the built frontend's assets and renders the bundled Plus Jakarta Sans font. The macOS bundle adds the demo dataset, Natural Earth boundaries/style and resource notices under `Contents/Resources/data/`. The PNG icon is a temporary typographic mark for the native bundle and browser tab.
+
+The Rust backend initializes from the packaged dataset. See [desktop IPC](../docs/DESKTOP_IPC.md) for native commands, CSV/GeoJSON import, filtered export, and request revision rules.

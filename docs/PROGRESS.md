@@ -1,6 +1,29 @@
 # GeoOps progress
 
-## Current checkpoint · Phase 01 repository foundations
+## Current checkpoint · Phase 02 desktop Rust backend
+
+Completed on 2026-12-17. Phase 02 adds the desktop analytics and file services behind the existing shell. The desktop Rust process loads the bundled synthetic dataset, validates incoming records against the shared v1 contract, and keeps one immutable active dataset revision. Anti-Slop 4.1.1 core, Copywriting and Code were applied to display messages and implementation comments. Ruflo MCP tools were unavailable in this session.
+
+| Phase 02 acceptance item | Evidence and requirement trace |
+| --- | --- |
+| Deterministic workspace results | Rust fixture tests passed for Jakarta day boundaries, equal-period comparison, zero baseline, stable category and region counts, per-unit values, and shared marker, graph and table membership. The 12,000-activity fixture produced 1,284 visible nodes and 2,399 explicit links with identical serialized snapshots on repeat. Covers backend portions of P0-03–07 and P0-15. |
+| Records, graphs, and request identity | Tests covered record/asset/facility references, table-only search and sorting, isolated nodes, degree/centrality, neighbors and components. A threaded test rejected late work, and the native harness rejected a stale page after activating an import. Covers backend portions of P0-05–09 and P0-15. |
+| Native file workflow | In a temporary macOS Tauri WebView harness, the native picker previewed the 36-record GeoJSON with 21 explicit links, then committed it. A CSV preview showed zero inferred links. Discard and cancellation preserved the active revision. Saving the June scope through the native dialog produced 19 CSV columns and exactly `EV-4`, `EV-3` and `EV-2`, with 60 minutes and 6 items on reopening. Rust tests separately verified malformed files, file sizing, formula protection, and atomic export rollback. Covers P0-14 and the CSV part of P0-16. |
+| Registered IPC and contract | [Desktop IPC](DESKTOP_IPC.md) documents the ten registered commands, native dialog outcomes, error codes and the Phase 03 request identity rules. A Tauri IPC routing test exercised real registered handlers with the framework's test runtime. Both the temporary macOS WebView and packaged temporary Tauri harness called the Rust engine through real IPC. |
+
+### Phase 02 checks and changed files
+
+- In `desktop/src-tauri/`, `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` passed. Rust ran 14 tests. Build and test verification used `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0`.
+- In `desktop/`, `pnpm tauri build --debug --bundles app -- --locked` passed, including its frontend type check and Vite build. The native QA window used a temporary local test page and the same Rust handlers. The project still builds the original Vite frontend.
+- Shared dataset and token drift checks, dataset/resource validation, five Node contract tests and the Python CSV round-trip check passed.
+- Updated `desktop/src-tauri/Cargo.toml`, `Cargo.lock` and `src/main.rs`. Added commands, domain, DTOs, error handling, file infrastructure, state, workspace/graph code under `src/application/`, and Rust fixture tests. Updated the desktop and shared READMEs, `docs/ARCHITECTURE.md`, and the v1 schema for optional per-unit totals. Added [desktop IPC](DESKTOP_IPC.md).
+
+### Phase 02 limits and next phase
+
+- Native verification covers macOS arm64. Windows and Linux dialog behavior remain unverified. The province catalog is the bundled Phase 01 snapshot and imported region codes must match it. Imports are session-scoped. The benchmark run verifies correctness and deterministic output shape, with performance measurement scheduled for Phase 07.
+- **Phase 03 is next, pending authorization.** Connect the Phase 02 IPC commands to the desktop dashboard, global filters, activity table, inspector and file controls. Use the documented scope and table request checks when applying results. Chart PNG export belongs to that phase.
+
+## Phase 01 repository foundations
 
 Completed on 2026-12-17. Phase 01 delivers independent desktop and Android projects, local fixtures and resources, and the first real builds. The workspace started with Phase 00 documentation and existing ignored `.claude-flow/` metadata. Initialized local Git on `main` and kept the attachments outside the repository. Ruflo MCP tools were unavailable in this session.
 
@@ -24,7 +47,6 @@ Completed on 2026-12-17. Phase 01 delivers independent desktop and Android proje
 - The desktop and mobile outputs are debug shells. Verification covers macOS arm64 and an API 36 emulator. Physical Android, other desktop targets and an Android release build remain unverified.
 - Vite emits non-blocking upstream Zod annotation warnings. Android lint may report upgrade advisories for the intentionally pinned, verified toolchain. No network or street tiles are required by the default resources. Natural Earth's v5.1.2 map contains 33 historical province features, so the fallback predates newer administrative splits.
 - The benchmark dataset covers 12,000 map records and 1,200 assets. Rendering performance and feature QA await the map and graph implementations. The shell's offline test covers packaged metadata. Room, location and offline map rendering are future phase gates.
-- **Next phase remains pending authorization.** Phase 02 implements Rust dataset activation, CSV/GeoJSON parsing and validation, revisioned queries, aggregation, graph metrics, record/table access and CSV export. Start with the shared schema, fixture and import samples. The Phase 02 gate covers Rust tests and native commands.
 
 ## Phase 00 · Project context, scope and visual direction
 
@@ -67,8 +89,8 @@ Complete on 2026-12-17. Scope is documentation and low-fidelity wireframes. Appl
 | --- | --- |
 | 00 | Complete. Phase context, source-linked requirements, design, exploration and architecture decisions. |
 | 01 | Complete. Independent builds, contract definitions, fixtures, import samples, licensed resources, generated tokens and native shell checks. |
-| 02 | **Next, pending explicit authorization.** Rust analytics, native commands and file processing verified with fixtures. |
-| 03 | Pending. Desktop dashboard, shared filter workspace and real file workflow. |
+| 02 | Complete. Rust analytics, native commands and file processing verified with fixtures and a macOS WebView. |
+| 03 | **Next, pending explicit authorization.** Desktop dashboard, shared filter workspace and real file workflow. |
 | 04 | Pending. Desktop MapLibre and Sigma/Graphology with native rendering and interaction verification. |
 | 05 | Pending. Native Android dashboard, data flow, Room and record details. |
 | 06 | Pending. Android map, graph, nearby and offline verification. |

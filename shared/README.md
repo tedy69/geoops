@@ -21,7 +21,7 @@
 
 ## Import samples
 
-Both editable sample files use the synthetic fixture. They are validated against the fixture and documented here as inputs for the future Rust importer.
+Both editable sample files use the synthetic fixture and are exercised by the Rust importer tests. The [desktop IPC contract](../docs/DESKTOP_IPC.md) covers preview, activation and export.
 
 - [CSV sample](datasets/sample-activities.csv) uses one activity row per line with a header, UTF-8, comma delimiters and standard double-quoted cell escaping. The first six columns are `activityId`, `assetId`, `assetName`, `assetRegionCode`, `assetLongitude`, `assetLatitude`. The facility columns follow with `facilityId`, `facilityName`, `facilityRegionCode`, `facilityLongitude`, `facilityLatitude`. The last eight are `timestamp`, `regionCode`, `category`, `status`, `longitude`, `latitude`, `value`, `unit`. Repeated asset and facility definitions must agree. CSV provides no explicit relationships, so entities may appear as isolated nodes.
 - [GeoJSON sample](datasets/sample-activities.geojson) uses a WGS 84 `FeatureCollection` of `Point` features with string `id` and `[longitude, latitude]`. Properties contain the activity fields except `id` and `coordinates`. Collection-level `facilities` and `assets` provide the referenced entity definitions. `metadata` carries optional provenance on import. The optional `relationships` collection contains the source's explicit undirected links.
