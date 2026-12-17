@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
@@ -134,6 +136,8 @@ impl From<&Dataset> for DatasetSummary {
 pub(crate) struct DatasetInfo {
     pub(crate) dataset_revision: u64,
     pub(crate) summary: DatasetSummary,
+    pub(crate) categories: Vec<String>,
+    pub(crate) region_names: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -266,6 +270,7 @@ pub(crate) struct ActivityPage {
     pub(crate) page_size: usize,
     pub(crate) total_count: usize,
     pub(crate) items: Vec<Activity>,
+    pub(crate) asset_names: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Serialize)]

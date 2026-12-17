@@ -187,7 +187,7 @@ pub(crate) fn workspace(query: &Query, regions: &Regions) -> WorkspaceSnapshot {
             .collect(),
         markers,
         graph,
-        activity_page: page(rows, &options),
+        activity_page: page(rows, &options, dataset),
     }
 }
 
@@ -269,20 +269,29 @@ pub(crate) fn select_rows<'a>(
     Ok(rows)
 }
 
-fn page(rows: Vec<&Activity>, options: &TableOptions) -> ActivityPage {
+fn page(rows: Vec<&Activity>, options: &TableOptions, dataset: &Dataset) -> ActivityPage {
     let total_count = rows.len();
     let first = options.page.saturating_mul(options.page_size);
-    let items = rows
+    let items: Vec<_> = rows
         .into_iter()
         .skip(first)
         .take(options.page_size)
         .cloned()
+        .collect();
+    let asset_names = items
+        .iter()
+        .filter_map(|row| {
+            dataset
+                .asset(&row.asset_id)
+                .map(|asset| (asset.id.clone(), asset.name.clone()))
+        })
         .collect();
     ActivityPage {
         page: options.page,
         page_size: options.page_size,
         total_count,
         items,
+        asset_names,
     }
 }
 
@@ -295,7 +304,7 @@ pub(crate) fn activity_page(
         return Err(Error::Input("Page size must be between 1 and 100."));
     }
     let rows = select_rows(query, regions, &options.search, options.sort)?;
-    Ok(page(rows, options))
+    Ok(page(rows, options, &query.dataset))
 }
 
 pub(crate) fn record_detail(query: &Query, selection: &Selection) -> Result<RecordDetail> {

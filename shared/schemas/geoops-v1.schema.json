@@ -201,7 +201,8 @@
             "page": { "$ref": "#/$defs/count" },
             "pageSize": { "type": "integer", "minimum": 1, "maximum": 100 },
             "totalCount": { "$ref": "#/$defs/count" },
-            "items": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/activity" } }
+            "items": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/activity" } },
+            "assetNames": { "type": "object", "additionalProperties": { "$ref": "#/$defs/label" } }
           }
         }
       }

@@ -1,4 +1,7 @@
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::{
+    collections::BTreeSet,
+    sync::{Arc, Mutex, MutexGuard},
+};
 
 use crate::{
     application::QueryFilter,
@@ -42,19 +45,34 @@ impl Store {
         Ok(())
     }
 
-    fn info(&self) -> DatasetInfo {
+    fn info(&self, regions: &Regions) -> DatasetInfo {
+        let mut categories = BTreeSet::new();
+        let mut region_codes = BTreeSet::new();
+        for activity in &self.active.records().activities {
+            categories.insert(&activity.category);
+            region_codes.insert(&activity.region_code);
+        }
         DatasetInfo {
             dataset_revision: self.revision,
             summary: DatasetSummary::from(self.active.as_ref()),
+            categories: categories.into_iter().cloned().collect(),
+            region_names: region_codes
+                .into_iter()
+                .filter_map(|code| {
+                    regions
+                        .name(code)
+                        .map(|name| (code.clone(), name.to_owned()))
+                })
+                .collect(),
         }
     }
 
-    fn activate(&mut self, dataset: Arc<Dataset>) -> Result<DatasetInfo> {
+    fn activate(&mut self, dataset: Arc<Dataset>, regions: &Regions) -> Result<DatasetInfo> {
         self.revision = self.revision.checked_add(1).ok_or(Error::Internal)?;
         self.active = dataset;
         self.pending = None;
         self.query = None;
-        Ok(self.info())
+        Ok(self.info(regions))
     }
 
     fn check_ticket(&self, ticket: ImportTicket) -> Result<()> {
@@ -87,13 +105,13 @@ impl AppState {
     }
 
     pub(crate) fn info(&self) -> Result<DatasetInfo> {
-        Ok(self.lock()?.info())
+        Ok(self.lock()?.info(&self.regions))
     }
 
     pub(crate) fn reset(&self, expected_revision: u64) -> Result<DatasetInfo> {
         let mut store = self.lock()?;
         store.check_revision(expected_revision)?;
-        store.activate(Arc::clone(&self.bundled))
+        store.activate(Arc::clone(&self.bundled), &self.regions)
     }
 
     pub(crate) fn begin_query(&self, scope: Scope) -> Result<Arc<Query>> {
@@ -180,9 +198,9 @@ impl AppState {
         store.check_ticket(ticket)?;
         let (_, dataset) = store.pending.take().ok_or(Error::StalePreview)?;
         if apply {
-            store.activate(Arc::new(dataset))
+            store.activate(Arc::new(dataset), &self.regions)
         } else {
-            Ok(store.info())
+            Ok(store.info(&self.regions))
         }
     }
 }
