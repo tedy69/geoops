@@ -1088,6 +1088,7 @@ dependencies = [
  "csv",
  "geojson",
  "petgraph",
+ "png",
  "serde",
  "serde_json",
  "tauri",

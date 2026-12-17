@@ -654,6 +654,35 @@ fn benchmark_fixture_produces_a_deterministic_bounded_snapshot() {
 }
 
 #[test]
+fn chart_png_validation_and_publication_preserve_existing_output_on_failure() {
+    let mut bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut bytes, 2, 1);
+        encoder.set_color(png::ColorType::Grayscale);
+        let mut writer = encoder.write_header().unwrap();
+        writer.write_image_data(&[0, 255]).unwrap();
+        writer.finish().unwrap();
+    }
+    infrastructure::validate_png(&bytes).unwrap();
+    assert!(infrastructure::validate_png(b"not an image").is_err());
+    assert!(infrastructure::validate_png(&bytes[..27]).is_err());
+    let folder = tempfile::tempdir().unwrap();
+    let destination = folder.path().join("trend.png");
+    fs::write(&destination, b"existing file").unwrap();
+    assert!(matches!(
+        infrastructure::save_png(&destination, &bytes, || Err(Error::StaleQuery)),
+        Err(Error::StaleQuery)
+    ));
+    assert_eq!(fs::read(&destination).unwrap(), b"existing file");
+    infrastructure::save_png(&destination, &bytes, || Ok(())).unwrap();
+    assert_eq!(fs::read(&destination).unwrap(), bytes);
+    assert!(matches!(
+        infrastructure::save_png(&folder.path().join("wrong.csv"), &bytes, || Ok(())),
+        Err(Error::FileType(_))
+    ));
+}
+
+#[test]
 fn tauri_ipc_serializes_registered_workspace_and_detail_handlers() {
     let app = crate::register_commands(tauri::test::mock_builder())
         .manage(state(FIXTURE))

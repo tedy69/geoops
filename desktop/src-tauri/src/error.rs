@@ -17,7 +17,7 @@ pub(crate) enum Error {
     FileType(&'static str),
     #[error("GeoOps couldn't read the selected file. Check that it exists and is readable.")]
     ReadFile,
-    #[error("GeoOps couldn't save the CSV. Choose a writable folder and try again.")]
+    #[error("GeoOps couldn't save the file. Choose a writable folder and try again.")]
     WriteFile,
     #[error("GeoOps couldn't load the bundled dataset.")]
     BundledData,

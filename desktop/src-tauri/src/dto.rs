@@ -136,6 +136,20 @@ pub(crate) struct DatasetInfo {
     pub(crate) summary: DatasetSummary,
 }
 
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum ChartKind {
+    Trend,
+    Categories,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "lowercase")]
+pub(crate) enum ChartExportResult {
+    Cancelled,
+    Saved,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(
     tag = "status",

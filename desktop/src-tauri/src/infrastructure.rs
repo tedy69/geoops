@@ -424,18 +424,76 @@ pub(crate) fn save_csv(
     activities: &[&Activity],
     before_publish: impl FnOnce() -> Result<()>,
 ) -> Result<()> {
-    if file_extension(path).as_deref() != Some("csv") {
-        return Err(Error::FileType("CSV"));
+    publish_file(
+        path,
+        "CSV",
+        |file| write_csv(file, dataset, activities),
+        before_publish,
+    )
+}
+
+pub(crate) fn validate_png(bytes: &[u8]) -> Result<()> {
+    use std::io::Cursor;
+
+    let invalid =
+        || Error::Input("The chart image is incomplete. Render the chart again before saving.");
+    if bytes.len() > 8 * 1024 * 1024 {
+        return Err(Error::Input(
+            "The chart image is larger than 8 MiB. Reduce the chart size and try again.",
+        ));
+    }
+    let decoder = png::Decoder::new(Cursor::new(bytes));
+    let mut reader = decoder.read_info().map_err(|_| invalid())?;
+    let info = reader.info();
+    if info.width > 4096 || info.height > 4096 || info.animation_control.is_some() {
+        return Err(Error::Input(
+            "Save a chart image up to 4096 pixels on each side.",
+        ));
+    }
+    let size = reader
+        .output_buffer_size()
+        .filter(|size| *size <= 64 * 1024 * 1024)
+        .ok_or_else(invalid)?;
+    reader
+        .next_frame(&mut vec![0; size])
+        .map_err(|_| invalid())?;
+    reader.finish().map_err(|_| invalid())?;
+    Ok(())
+}
+
+pub(crate) fn save_png(
+    path: &Path,
+    bytes: &[u8],
+    before_publish: impl FnOnce() -> Result<()>,
+) -> Result<()> {
+    use std::io::Write;
+
+    publish_file(
+        path,
+        "PNG",
+        |file| file.write_all(bytes).map_err(|_| Error::WriteFile),
+        before_publish,
+    )
+}
+
+fn publish_file(
+    path: &Path,
+    format: &'static str,
+    write: impl FnOnce(&mut File) -> Result<()>,
+    before_publish: impl FnOnce() -> Result<()>,
+) -> Result<()> {
+    if !file_extension(path).is_some_and(|extension| extension.eq_ignore_ascii_case(format)) {
+        return Err(Error::FileType(format));
     }
     match fs::symlink_metadata(path) {
-        Ok(metadata) if !metadata.is_file() => return Err(Error::FileType("CSV")),
+        Ok(metadata) if !metadata.is_file() => return Err(Error::FileType(format)),
         Ok(_) => {}
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
         Err(_) => return Err(Error::WriteFile),
     }
     let parent = path.parent().ok_or(Error::WriteFile)?;
     let mut temp = NamedTempFile::new_in(parent).map_err(|_| Error::WriteFile)?;
-    write_csv(temp.as_file_mut(), dataset, activities)?;
+    write(temp.as_file_mut())?;
     before_publish()?;
     temp.persist(path).map_err(|_| Error::WriteFile)?;
     Ok(())

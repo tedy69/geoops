@@ -5,8 +5,9 @@ use crate::{
     application,
     domain::Endpoint,
     dto::{
-        ActivityPage, DatasetInfo, ExportOptions, ExportResult, ImportResult, NodeDetail,
-        RecordDetail, Scope, Scoped, Selection, TableOptions, WorkspaceSnapshot,
+        ActivityPage, ChartExportResult, ChartKind, DatasetInfo, ExportOptions, ExportResult,
+        ImportResult, NodeDetail, RecordDetail, Scope, Scoped, Selection, TableOptions,
+        WorkspaceSnapshot,
     },
     error::{Error, Result},
     infrastructure,
@@ -19,6 +20,40 @@ async fn work<T: Send + 'static>(
     tauri::async_runtime::spawn_blocking(operation)
         .await
         .map_err(|_| Error::Internal)?
+}
+
+#[tauri::command]
+pub(crate) async fn save_chart_png<R: Runtime>(
+    scope: Scope,
+    chart: ChartKind,
+    bytes: Vec<u8>,
+    window: WebviewWindow<R>,
+    state: State<'_, AppState>,
+) -> Result<ChartExportResult> {
+    let state = state.inner().clone();
+    let query = state.query(&scope)?;
+    let name = match chart {
+        ChartKind::Trend => "geoops-activity-trend.png",
+        ChartKind::Categories => "geoops-activity-by-category.png",
+    };
+    let dialog = window
+        .dialog()
+        .file()
+        .set_title("Save chart as PNG")
+        .set_file_name(name)
+        .add_filter("PNG image", &["png"])
+        .set_parent(&window);
+    work(move || {
+        infrastructure::validate_png(&bytes)?;
+        state.ensure_current(&query)?;
+        let Some(path) = dialog.blocking_save_file() else {
+            return Ok(ChartExportResult::Cancelled);
+        };
+        let path = path.into_path().map_err(|_| Error::FileType("PNG"))?;
+        infrastructure::save_png(&path, &bytes, || state.ensure_current(&query))?;
+        Ok(ChartExportResult::Saved)
+    })
+    .await
 }
 
 #[tauri::command]

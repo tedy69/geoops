@@ -25,6 +25,7 @@ fn register_commands<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R
         commands::commit_import,
         commands::discard_import,
         commands::export_csv,
+        commands::save_chart_png,
     ])
 }
 
