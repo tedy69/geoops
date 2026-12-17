@@ -2,7 +2,7 @@
 
 GeoOps helps an operations manager, geospatial analyst and field officer inspect facility activity, asset footprints and explicit operational relationships across Indonesia. Both applications open the same deterministic synthetic demo locally. Desktop supports exploratory analysis and file exchange. Android emphasizes nearby work and continuity on weak connections. See [requirements](REQUIREMENTS.md) and [exploration](EXPLORATION.md).
 
-Phase 01 defines the [shared data and resource contracts](../shared/README.md) and supplies the two buildable metadata shells. Phase 02 adds the desktop Rust engine and [IPC contract](DESKTOP_IPC.md). Use the [progress tracker](PROGRESS.md) for the implementation status of individual capabilities.
+Phase 01 defines the [shared data and resource contracts](../shared/README.md) and supplies the two buildable metadata shells. Phase 02 adds the desktop Rust engine and [IPC contract](DESKTOP_IPC.md). Phase 03 adds the desktop workbench and the native chart PNG command. Use the [progress tracker](PROGRESS.md) for implementation and verification status.
 
 ## Repository and stack
 
@@ -46,9 +46,9 @@ React controls → Zustand filter + request identity → typed Tauri invoke
 Map marker / graph node / table row → typed selection → detail command → inspector
 ```
 
-The [Phase 02 commands](DESKTOP_IPC.md) cover the active dataset, workspace snapshots, page/detail queries, import previews and CSV export. They carry a dataset revision, query ID and filter scope for analytical requests. Blocking workers handle parsing, queries, file I/O and dataset activation. Rust rejects superseded work, and the frontend will check revision and request identity before applying a result. Applying a validated preview swaps the immutable dataset only if its token and base revision still match. Map and graph instances persist while their source and selection change in their implementation phases.
+The [desktop commands](DESKTOP_IPC.md) cover the active dataset, workspace snapshots, page/detail queries, import previews, CSV export and chart PNG export. They carry a dataset revision, query ID and filter scope for analytical requests. Blocking workers handle parsing, queries, file I/O and dataset activation. Rust rejects superseded work. The Zustand store also checks revision, scope and request identity before applying results, including independent counters for the table and record inspector. Applying a validated preview swaps the immutable dataset only if its token and base revision still match.
 
-Rust opens native dialogs directly and validates selected local files without accepting paths from the WebView. GeoJSON carries explicit links in the `relationships` foreign member. CSV reconstructs facilities and assets from repeated definitions and has no links. CSV export covers globally matching activities unless the caller explicitly supplies a table-local search. It writes through a temporary file in the selected folder. Phase 03 adds the chart PNG command and frontend file workflow. [Tauri native dialog](https://v2.tauri.app/plugin/dialog/).
+Rust opens native dialogs directly and validates selected local files without accepting paths from the WebView. GeoJSON carries explicit links in the `relationships` foreign member. CSV reconstructs facilities and assets from repeated definitions and has no links. The toolbar exports the whole applied scope independently of table search and page. ECharts renders the live trend or category chart and supplies its PNG bytes to Rust. Both exports write through a temporary file in the selected folder. [Tauri native dialog](https://v2.tauri.app/plugin/dialog/).
 
 ## Android data flow and offline behavior
 

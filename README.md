@@ -1,6 +1,6 @@
 # GeoOps
 
-GeoOps is a desktop and Android workspace for reviewing synthetic facility activity across Indonesia. The Phase 01 foundation includes native app shells, shared data contracts, deterministic datasets and local resources.
+GeoOps is a desktop and Android workspace for reviewing synthetic facility activity across Indonesia. The desktop workbench currently supports charts, global filters, records, and local file workflows. Both projects share deterministic datasets, contracts, design tokens and licensed resources.
 
 - [Desktop setup and build](desktop/README.md)
 - [Android setup and build](mobile/README.md)
@@ -9,7 +9,7 @@ GeoOps is a desktop and Android workspace for reviewing synthetic facility activ
 
 ## Verify shared resources
 
-Use Node 22.12 or later in the 22.x line (or Node 24), pnpm 12.3.4 and Python 3.10 or later. Install desktop development dependencies for the JSON Schema validator, then run these from the repository root.
+Use Node 22.13 or later in the 22.x line (or Node 24), pnpm 12.3.4 and Python 3.10 or later. Install desktop development dependencies for the JSON Schema validator, then run these from the repository root.
 
 ```sh
 pnpm --dir desktop install --frozen-lockfile

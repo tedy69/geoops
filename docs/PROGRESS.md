@@ -1,6 +1,37 @@
 # GeoOps progress
 
-## Current checkpoint · Phase 02 desktop Rust backend
+## Current checkpoint · Phase 03 desktop workbench
+
+Completed on 2026-12-17. The Tauri app now opens to the desktop workbench and uses the Phase 02 Rust engine. Anti-Slop 4.1.1 core, UI, Human, Layoutmobile, Copywriting and Code were applied in `during` mode. The [delivery audit](testing/PHASE_03.md) records the visual and interaction checks. Ruflo MCP tools were unavailable in this session.
+
+| Phase 03 acceptance item | Evidence and requirement trace |
+| --- | --- |
+| Dashboard and analytical layout | A KPI strip shows activity count and prior-period comparison when available, distinct assets, covered regions and relationships. Live ECharts trend and category charts use grayscale, labeled axes, legends and a keyboard-accessible values view. At 1440×900 and 1024×768, the two charts and the map and network slots appear with the workbench controls. The smaller layout keeps record pagination in view and lets users maximize the charts or table. Covers P0-03 and the composition portion of P0-13. |
+| Global scope, table and inspector | The committed Jakarta date, category and region scope drives KPIs, charts, slot counts and records. Search, sort and pagination run in Rust with table-local state. Selecting a record or its linked asset opens the inspector without changing the scope. Request identity checks reject superseded results. Covers P0-06–08 and the desktop IPC portion of P0-15. |
+| Native import and export | The macOS app imported the previewed GeoJSON (36 activities, 21 links) and CSV (36 activities, zero links). Discard, dialog cancellation and invalid CSV preserved the active data. The native save dialog exported all 496 Inspection matches while the table was on page two. The reopened CSV had 19 columns and 496 unique records. Both chart PNGs decoded and contained the rendered charts. Covers P0-14 and P0-16. |
+| Interaction states and evidence | Verified loading, startup error and retry, zero scope matches, empty search, keyboard focus return, accessible chart values and compact reflow. [Screenshots](screenshots/phase-03/README.md) use a browser-only IPC stand-in. Dialogs, filtering, inspection and file contents were checked separately in the packaged macOS WKWebView. Covers the Phase 03 portions of P0-09 and P0-13. |
+
+### Phase 03 checks
+
+- `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (6 tests) and `GEOOPS_CAPTURE=1 pnpm test:integration` (3 Playwright tests) passed in `desktop/`.
+- `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` passed in `desktop/src-tauri/`. All 15 Rust tests passed, including the registered IPC and PNG validation checks.
+- `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 pnpm tauri build --debug --bundles app -- --locked` produced and launched the macOS arm64 debug app. The [verification record](testing/PHASE_03.md#click-through-and-artifacts) includes the native file and filter results.
+- Shared dataset and token drift checks, dataset/resource validation, five Node contract tests and the Python CSV round-trip passed.
+
+### Phase 03 changed files
+
+- `desktop/src/app/App.tsx`, `src/features/workbench/`, `src/services/`, `src/shared/`, `src/stores/`, and `src/styles/app.css` hold the workspace, typed IPC, state and UI styling.
+- `desktop/src-tauri/` adds dataset filter choices, page asset labels and native chart PNG saving to the existing commands. The shared v1 schema documents the optional page labels.
+- `desktop/package.json`, `pnpm-lock.yaml`, `vite.config.js`, `eslint.config.js`, `playwright.config.ts`, and `tests/` configure the prescribed frontend stack and automated checks. `.gitignore` excludes generated Playwright results.
+- Updated the root and desktop READMEs, [architecture](ARCHITECTURE.md), [desktop IPC](DESKTOP_IPC.md), and this tracker. Added the [audit](testing/PHASE_03.md) and [screenshots](screenshots/phase-03/README.md).
+
+### Phase 03 limits and next phase
+
+- The map and network panels are labeled rendering-pending slots with real scoped counts. Phase 04 owns interactive MapLibre and Sigma/Graphology rendering and verification.
+- Native verification covers macOS arm64. Imports are session-scoped. Vite reports upstream Zod annotation warnings and a size advisory for the minified chart bundle. Performance measurement is scheduled for Phase 07.
+- **Phase 04 is next, pending explicit authorization.**
+
+## Phase 02 desktop Rust backend
 
 Completed on 2026-12-17. Phase 02 adds the desktop analytics and file services behind the existing shell. The desktop Rust process loads the bundled synthetic dataset, validates incoming records against the shared v1 contract, and keeps one immutable active dataset revision. Anti-Slop 4.1.1 core, Copywriting and Code were applied to display messages and implementation comments. Ruflo MCP tools were unavailable in this session.
 
@@ -21,7 +52,7 @@ Completed on 2026-12-17. Phase 02 adds the desktop analytics and file services b
 ### Phase 02 limits and next phase
 
 - Native verification covers macOS arm64. Windows and Linux dialog behavior remain unverified. The province catalog is the bundled Phase 01 snapshot and imported region codes must match it. Imports are session-scoped. The benchmark run verifies correctness and deterministic output shape, with performance measurement scheduled for Phase 07.
-- **Phase 03 is next, pending authorization.** Connect the Phase 02 IPC commands to the desktop dashboard, global filters, activity table, inspector and file controls. Use the documented scope and table request checks when applying results. Chart PNG export belongs to that phase.
+- Phase 03 continued with the desktop dashboard, global filters, activity table, inspector and file controls, including chart PNG export.
 
 ## Phase 01 repository foundations
 
@@ -90,8 +121,8 @@ Complete on 2026-12-17. Scope is documentation and low-fidelity wireframes. Appl
 | 00 | Complete. Phase context, source-linked requirements, design, exploration and architecture decisions. |
 | 01 | Complete. Independent builds, contract definitions, fixtures, import samples, licensed resources, generated tokens and native shell checks. |
 | 02 | Complete. Rust analytics, native commands and file processing verified with fixtures and a macOS WebView. |
-| 03 | **Next, pending explicit authorization.** Desktop dashboard, shared filter workspace and real file workflow. |
-| 04 | Pending. Desktop MapLibre and Sigma/Graphology with native rendering and interaction verification. |
+| 03 | Complete. Desktop dashboard, shared filter workspace, activity inspector, native file workflow and automated and visual verification. |
+| 04 | **Next, pending explicit authorization.** Desktop MapLibre and Sigma/Graphology with native rendering and interaction verification. |
 | 05 | Pending. Native Android dashboard, data flow, Room and record details. |
 | 06 | Pending. Android map, graph, nearby and offline verification. |
 | 07 | Pending. P0 integration, measured performance, visual audit and prioritized P1 work. |

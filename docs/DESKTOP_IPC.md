@@ -1,21 +1,24 @@
 # GeoOps desktop IPC
 
-Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects these commands to the desktop workbench. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
+Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects them to the desktop workbench and adds chart PNG output. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
 
 ## Dataset lifecycle and files
 
 | Invoke command | Arguments | Result |
 | --- | --- | --- |
-| `dataset_info` | None | `{ datasetRevision, summary }` for the active in-memory dataset. The packaged synthetic demo starts at revision 1. |
+| `dataset_info` | None | `{ datasetRevision, summary, categories, regionNames }` for the active in-memory dataset. The full dataset facet lists remain available when a filter returns no matches. The packaged synthetic demo starts at revision 1. |
 | `load_default_dataset` | `{ expectedRevision }` | Activates the packaged demo under a new revision after checking the caller's revision. Returns dataset info. |
 | `preview_import` | `{ expectedRevision }` | Opens the system file picker. Returns `{ status: "cancelled" }` or `{ status: "ready", previewId, baseRevision, summary }`. The active dataset stays usable during preview. |
 | `commit_import` | `{ previewId, baseRevision }` | Activates the fully validated staged dataset once and returns dataset info at the next revision. A new staged selection or stale base revision invalidates the previous preview. |
 | `discard_import` | `{ previewId, baseRevision }` | Releases the current staged dataset and returns info for the active revision. |
 | `export_csv` | `{ scope, options }` | Opens the system save dialog. Returns `{ status: "cancelled" }` or `{ status: "saved", rowCount, scope }`. Options accept `search` and `sort`. Send `{}` to export all globally matching activities. |
+| `save_chart_png` | `{ scope, chart, bytes }` | Validates the ECharts PNG and opens the system save dialog. `chart` is `trend` or `categories`. Returns `{ status: "cancelled" }` or `{ status: "saved" }`. |
 
 Dataset summaries contain `metadata`, activity/asset/facility/relationship counts, and `firstDate` and `lastDate` in `Asia/Jakarta`, with `null` dates when there are no activities.
 
 Use the [CSV and GeoJSON samples](../shared/README.md#import-samples) as the import format. Native commands accept no caller-supplied filesystem path. Import accepts `.csv` and `.geojson` local regular files, up to 32 MiB, with UTF-8 BOM accepted if present. Export writes a `.csv` local regular file. File validation or cancellation leaves the active dataset unchanged. CSV export writes a temporary file in the selected directory and replaces the destination only after writing succeeds. The command checks the query again before publishing. Export includes the full scope by default and escapes formula-like text in entity names. Validated numeric coordinates and values remain numeric. [Tauri dialog API](https://v2.tauri.app/plugin/dialog/), [OWASP CSV injection](https://owasp.org/www-community/attacks/CSV_Injection).
+
+PNG export uses the live chart's canvas, including its title, count label and date range. The Rust command accepts a byte array, decodes the PNG under size limits (8 MiB, up to 4,096 pixels per side), and checks the scope before writing through the same atomic file publishing path.
 
 Errors returned by command handlers use `{ code, message }`. `code` is one of `invalid_input`, `file_type`, `read_file`, `write_file`, `stale_revision`, `stale_query`, `stale_preview`, `not_found`, or `internal`. Messages omit file paths and raw parser errors. Tauri can also reject a structurally malformed invoke before the command handler runs. Discard a stale query response and reload dataset info when the revision changes.
 
@@ -39,7 +42,7 @@ Errors returned by command handlers use `{ code, message }`. `code` is one of `i
 | Invoke command | Arguments | Result |
 | --- | --- | --- |
 | `query_workspace` | `{ scope }` | The scope fields at the root of `WorkspaceSnapshot`, along with summary, trend, group counts, `valueTotals`, markers, graph, and the first 25 activity rows sorted newest first. |
-| `query_activity_page` | `{ scope, options }` | `{ scope, result: { page, pageSize, totalCount, items } }`. Send `{}` for default options. |
+| `query_activity_page` | `{ scope, options }` | `{ scope, result: { page, pageSize, totalCount, items, assetNames } }`. The name lookup covers the page's assets. Send `{}` for default options. |
 | `get_record_detail` | `{ scope, selection }` | `{ scope, result }`. Use `{ type: "activity", id }`, `{ type: "asset", id }` or `{ type: "facility", id }`. Activity details include its asset and facility. Asset details include its facility. |
 | `get_node_detail` | `{ scope, node }` | `{ scope, result: { node, neighbors, componentSize } }` for a visible `{ type: "asset" \| "facility", id }` endpoint. |
 
