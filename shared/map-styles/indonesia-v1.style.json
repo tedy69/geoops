@@ -1,0 +1,51 @@
+{
+  "version": 8,
+  "name": "GeoOps Indonesia",
+  "sources": {
+    "country": {
+      "type": "geojson",
+      "data": "./indonesia-country.geojson",
+      "attribution": "Made with Natural Earth."
+    },
+    "provinces": {
+      "type": "geojson",
+      "data": "./indonesia-provinces.geojson",
+      "attribution": "Made with Natural Earth."
+    }
+  },
+  "layers": [
+    {
+      "id": "water",
+      "type": "background",
+      "paint": {
+        "background-color": "#FFFFFF"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "country",
+      "paint": {
+        "fill-color": "#F2F2F2"
+      }
+    },
+    {
+      "id": "coast",
+      "type": "line",
+      "source": "country",
+      "paint": {
+        "line-color": "#404040",
+        "line-width": 1
+      }
+    },
+    {
+      "id": "province",
+      "type": "line",
+      "source": "provinces",
+      "paint": {
+        "line-color": "#404040",
+        "line-width": 0.75
+      }
+    }
+  ]
+}

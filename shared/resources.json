@@ -1,0 +1,33 @@
+{
+  "font": {
+    "name": "Plus Jakarta Sans",
+    "version": "163c006ff169bbb932757276b98a26f36a1409d8",
+    "license": "OFL-1.1",
+    "source": "https://github.com/googlefonts/PlusJakartaSans/tree/163c006ff169bbb932757276b98a26f36a1409d8",
+    "files": {
+      "fonts/plus_jakarta_sans.ttf": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+      "fonts/OFL.txt": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+    }
+  },
+  "boundaries": {
+    "name": "Natural Earth Admin 0 Countries and Admin 1 States/Provinces, 1:10m",
+    "version": "5.1.2",
+    "license": "Public domain",
+    "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "attribution": "Made with Natural Earth.",
+    "sources": {
+      "admin_0_countries.geojson": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+        "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+      },
+      "admin_1_states_provinces.geojson": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+        "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5"
+      }
+    },
+    "files": {
+      "map-styles/indonesia-country.geojson": "484a0222d1758d58f61fc9ae4e246436a35e9fa54863349d35d55f7db7e98680",
+      "map-styles/indonesia-provinces.geojson": "46d3feb34d22a0591dc119dd022cba24d693751516f2e9a83ed6b92c82aa699d"
+    }
+  }
+}

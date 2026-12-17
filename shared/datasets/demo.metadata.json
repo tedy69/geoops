@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "demo",
+  "datasetVersion": 1,
+  "label": "Indonesia facility operations",
+  "synthetic": true,
+  "provenance": "GeoOps generated these fictional facilities, assets and activities for the demo.",
+  "timeZone": "Asia/Jakarta"
+}

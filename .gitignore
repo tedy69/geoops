@@ -1,0 +1,14 @@
+.DS_Store
+.claude-flow/
+.private/
+/node_modules/
+/desktop/node_modules/
+/desktop/dist/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/
+/mobile/.gradle/
+/mobile/.kotlin/
+/mobile/build/
+/mobile/app/build/
+/mobile/local.properties
+.idea/
