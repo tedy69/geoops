@@ -105,7 +105,6 @@
     <string name="theme_light_desc">Light monochrome surfaces</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_dark_desc">Dark monochrome surfaces</string>
-    <string name="theme_selected">Selected</string>
     <string name="compare_title">Compare cohorts</string>
     <string name="compare_open">Compare cohorts</string>
     <string name="compare_action">Compare</string>

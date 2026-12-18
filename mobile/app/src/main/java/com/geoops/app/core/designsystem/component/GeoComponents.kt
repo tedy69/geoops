@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.geoops.app.R
@@ -65,10 +67,22 @@ fun GeoPrimaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     fillWidth: Boolean = false,
+    alternateLabel: String? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(GeoRadius.R4)
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val labelModifier = if (alternateLabel == null) {
+        Modifier
+    } else {
+        val measurer = rememberTextMeasurer()
+        val labelWidth = maxOf(
+            measurer.measure(text, labelStyle).size.width,
+            measurer.measure(alternateLabel, labelStyle).size.width,
+        )
+        Modifier.widthIn(min = with(LocalDensity.current) { labelWidth.toDp() })
+    }
     Box(
         modifier = modifier
             .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
@@ -100,7 +114,7 @@ fun GeoPrimaryButton(
                 Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(GeoIcons.Small))
                 Spacer(Modifier.width(GeoSpace.S8))
             }
-            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, modifier = labelModifier, style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

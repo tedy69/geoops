@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +44,7 @@ import com.geoops.app.domain.model.DatasetInfo
 import com.geoops.app.domain.model.Filter
 import com.geoops.app.feature.playback.LocalPlaybackUi
 import com.geoops.app.feature.playback.PlaybackPanel
+import com.geoops.app.feature.playback.rememberPlaybackDates
 
 @Composable
 fun FilterToolbar(
@@ -51,12 +53,17 @@ fun FilterToolbar(
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val playback = LocalPlaybackUi.current
+    val openPlayback = playback?.state?.takeIf { it.open }
     val fullStart = dataset?.firstDate
     val fullEnd = dataset?.lastDate
-    val effectiveStart = filter.startInclusive ?: fullStart
-    val effectiveEnd = filter.endExclusive?.minusDays(1) ?: fullEnd
-    val dateRange = Formatters.compactDateRange(effectiveStart, effectiveEnd)
-        ?: stringResource(R.string.all_dates)
+    val effectiveStart = openPlayback?.rangeStart ?: filter.startInclusive ?: fullStart
+    val effectiveEnd = openPlayback?.rangeEndInclusive ?: filter.endExclusive?.minusDays(1) ?: fullEnd
+    val dateRange = if (openPlayback != null && effectiveStart != null && effectiveEnd != null) {
+        rememberPlaybackDates().range(effectiveStart, effectiveEnd)
+    } else {
+        Formatters.compactDateRange(effectiveStart, effectiveEnd) ?: stringResource(R.string.all_dates)
+    }
     val dateActive = effectiveStart != null &&
         effectiveEnd != null &&
         fullStart != null &&
@@ -74,7 +81,6 @@ fun FilterToolbar(
         }
     }.joinToString(" · ")
 
-    val playback = LocalPlaybackUi.current
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -97,7 +103,6 @@ fun FilterToolbar(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = GeoLight.TextPrimary,
-                        maxLines = 2,
                     )
                 }
                 if (activeSummary.isNotEmpty()) {
@@ -176,8 +181,9 @@ private fun FilterButton(
         if (activeCount > 0) {
             Box(
                 modifier = Modifier
-                    .size(20.dp)
-                    .background(GeoLight.ActionPrimary, RoundedCornerShape(GeoRadius.R4)),
+                    .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
+                    .background(GeoLight.ActionPrimary, RoundedCornerShape(GeoRadius.R4))
+                    .padding(horizontal = GeoSpace.S4),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
