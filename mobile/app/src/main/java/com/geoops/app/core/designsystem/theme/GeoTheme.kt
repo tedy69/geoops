@@ -3,6 +3,7 @@ package com.geoops.app.core.designsystem.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -177,6 +178,10 @@ fun GeoOpsTheme(content: @Composable () -> Unit) {
         backgroundColor = GeoLight.SurfaceSelected,
     )
     MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = shapes) {
-        CompositionLocalProvider(LocalTextSelectionColors provides selectionColors, content = content)
+        CompositionLocalProvider(
+            LocalContentColor provides GeoLight.TextPrimary,
+            LocalTextSelectionColors provides selectionColors,
+            content = content,
+        )
     }
 }
