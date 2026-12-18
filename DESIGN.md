@@ -67,6 +67,8 @@ At font scale 1.6 and above, KPI cards become one column, section headers and ca
 
 **Timeline panel density.** Android shows the analysis dates in the filter toolbar and the moving window in the panel. Use locale-formatted dates and preserve 48dp targets. Keep actions and speeds on one row when their measured content fits. Otherwise give Play/Pause the available width beside Reset, with three equal speed options on a separate full-width row. Both platforms mark the selected speed with a semantic surface and a short contrasting underline. Desktop aligns the controls and date/progress labels with the slider centerline and uses thin horizontal rules to separate playback from the workbench.
 
+Desktop moves keyboard focus into the inline timeline when it opens. With focus in that panel, Escape closes playback; the close button follows the same path. Closing cancels scheduled work, restores the original analysis scope and returns focus to Timeline. Escape from the timeline leaves a maximized widget open.
+
 **Shared.** Show applied date, category and region clearly. Apply a group of edits together, reset explicitly and retain filters across destinations. Use search and pagination within Records independently. Selection highlights matching IDs and opens details. Clear a selected record if a new filter excludes it. Keep persistent map/graph panels and their current camera during routine updates. Restore focus when a dialog or sheet closes. Provide keyboard and screen reader access through labeled zoom/reset/search controls, summaries, list/table equivalents and inspector fields. Preserve reading order, respect reduced-motion preferences and keep animations short and purposeful.
 
 | State | Behavior |

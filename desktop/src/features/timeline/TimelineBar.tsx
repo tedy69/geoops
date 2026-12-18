@@ -1,5 +1,5 @@
 import { Pause, Play, RotateCcw, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DatasetInfo, Filter } from '@/entities/contracts';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/layout/IconButton';
@@ -21,6 +21,12 @@ export function TimelineBar({
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>('1x');
   const timer = useRef<number | null>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    panel.current?.focus();
+  }, []);
+
   const applyWindow = (index: number) => {
     if (!range) return;
     onApplyFilter(timelineFilter(baseFilter, range, index));
@@ -88,7 +94,17 @@ export function TimelineBar({
   const progress = hasWindows && range ? position / range.maxStep : 0;
 
   return (
-    <section aria-label="Timeline playback" className="timeline-panel mb-3">
+    <section
+      ref={panel}
+      tabIndex={-1}
+      aria-label="Timeline playback"
+      className="timeline-panel mb-3"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <header className="timeline-panel-header">
         <div className="timeline-panel-heading">
           <h2 className="text-[13px] leading-4 font-semibold">Timeline playback</h2>

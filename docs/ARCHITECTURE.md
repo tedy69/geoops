@@ -92,6 +92,8 @@ Phase 07 P1 adds three shared behavioral layers without introducing a backend, s
 
 The Android node inspector builds an undirected adjacency map for the current snapshot to look up immediate neighbors and walk the connected component. The graph canvas batches edges by stroke width, solid/dashed style and selection emphasis, caches their Compose paths for the current model/selection/size/zoom so pan gestures only translate the canvas, and derives the zoom accessibility state outside composition to avoid pan-time recomposition. Edge caps use butt geometry; node/edge counts, line semantics, selection and hit testing remain unchanged. [Phase 07 measurements](performance/PHASE_07.md) record the effect on selection time and graph panning on both SwiftShader and Apple M4 host-GPU emulator backends.
 
+Desktop gives the inline timeline keyboard focus on open. Escape from the panel and its close button share the same scope-restore path in `WorkspaceBody`; focus returns after the Timeline button is enabled again. The panel handles its own Escape before the widget fullscreen handler.
+
 ## Trade-offs and build gates
 
 - Rust and Kotlin each implement compact query rules so platform-specific persistence stays simple. Use fixture-driven parity tests for UTC boundaries, aggregates, graph endpoints and edges, mixed units, and empty results.

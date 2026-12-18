@@ -23,10 +23,11 @@ type ScopeBarProps = {
   onOpenComparison: () => void;
   timelineOpen: boolean;
   onToggleTimeline: () => void;
+  timelineButtonRef: RefObject<HTMLButtonElement | null>;
   compareButtonRef?: RefObject<HTMLButtonElement | null>;
 };
 
-export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status, onOpenComparison, timelineOpen, onToggleTimeline, compareButtonRef }: ScopeBarProps) {
+export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status, onOpenComparison, timelineOpen, onToggleTimeline, timelineButtonRef, compareButtonRef }: ScopeBarProps) {
   const update = (field: keyof ScopeFields, value: string) => setFields({ ...fields, [field]: value });
   return (
     <form
@@ -64,7 +65,7 @@ export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, e
           onChange={(value) => update('region', value)}
         />
         <div className="scope-actions flex flex-wrap items-center gap-1">
-          <Button type="button" variant={timelineOpen ? 'default' : 'outline'} disabled={disabled} aria-pressed={timelineOpen} onClick={onToggleTimeline}>
+          <Button ref={timelineButtonRef} type="button" variant={timelineOpen ? 'default' : 'outline'} disabled={disabled} aria-pressed={timelineOpen} onClick={onToggleTimeline}>
             <Play size={14} aria-hidden /> Timeline
           </Button>
           <Button ref={compareButtonRef} type="button" variant="outline" disabled={disabled} onClick={onOpenComparison}>

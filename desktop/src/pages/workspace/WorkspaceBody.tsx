@@ -38,6 +38,8 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   const trendDataButton = useRef<HTMLButtonElement>(null);
   const categoriesDataButton = useRef<HTMLButtonElement>(null);
   const comparisonButton = useRef<HTMLButtonElement>(null);
+  const timelineButton = useRef<HTMLButtonElement>(null);
+  const restoreTimelineFocus = useRef(false);
   const panels = useRef<HTMLDivElement>(null);
   const restoreView = useRef<{ scroll: number; widget: WidgetId } | null>(null);
   const applied = snapshot?.filter ?? requested;
@@ -57,7 +59,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   useEffect(() => {
     if (!fullscreen) return;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !chartDataOrigin) setFullscreen(null);
+      if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && !chartDataOrigin) setFullscreen(null);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
@@ -75,6 +77,12 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
     panels.current?.querySelector<HTMLButtonElement>(`#${widget}-widget [data-fullscreen-toggle]`)?.focus({ preventScroll: true });
     restoreView.current = null;
   }, [fullscreen]);
+
+  useLayoutEffect(() => {
+    if (timelineBase || !restoreTimelineFocus.current) return;
+    restoreTimelineFocus.current = false;
+    timelineButton.current?.focus();
+  }, [timelineBase]);
 
   const toggleFullscreen = (id: WidgetId) => {
     if (!fullscreen) restoreView.current = { scroll: panels.current?.closest('main')?.scrollTop ?? 0, widget: id };
@@ -102,9 +110,10 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
     }
   };
   const closeTimeline = () => {
-    const base = timelineBase;
+    if (!timelineBase) return;
+    restoreTimelineFocus.current = true;
     setTimelineBase(null);
-    if (base) void workbenchStore.getState().applyFilter(base);
+    void actions.applyFilter(timelineBase);
   };
 
   const chartWidget = (id: ChartKind) => (
@@ -145,6 +154,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
         onOpenComparison={() => setComparisonOpen(true)}
         timelineOpen={timelineBase !== null}
         onToggleTimeline={() => setTimelineBase(applied)}
+        timelineButtonRef={timelineButton}
         compareButtonRef={comparisonButton}
       />
       {timelineBase && (

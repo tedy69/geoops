@@ -15,7 +15,8 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   await mockDesktop(page);
   await page.goto('/');
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
-  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+  const timeline = page.getByRole('button', { name: 'Timeline', exact: true });
+  await timeline.press('Enter');
   const bar = page.getByRole('region', { name: 'Timeline playback' });
   await expect(bar).toBeVisible();
   const slider = bar.getByLabel('Timeline window position');
@@ -94,11 +95,42 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   expect(lastWindowLabel).not.toBe('1 Jul – 7 Jul 2025');
   await bar.getByRole('button', { name: 'Pause timeline' }).click();
 
-  await bar.getByRole('button', { name: 'Close timeline playback' }).click();
+  await bar.getByRole('button', { name: 'Play timeline' }).click();
+  await slider.focus();
+  await page.keyboard.press('Escape');
   await expect(bar).toBeHidden();
+  await expect(timeline).toBeFocused();
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
   await expect(page.getByRole('combobox', { name: 'Category' })).toBeEnabled();
   await expect(page.getByRole('combobox', { name: 'Region' })).toBeEnabled();
+  await page.waitForTimeout(2100);
+  await expect(page.getByRole('definition').first()).toHaveText('2,000');
+
+  await timeline.press('Enter');
+  await expect(bar).toBeFocused();
+  await page.keyboard.press('Tab');
+  const close = bar.getByRole('button', { name: 'Close timeline playback' });
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(bar).toBeHidden();
+  await expect(timeline).toBeFocused();
+});
+
+test('Escape closes focused timeline before restoring a maximized widget', async ({ page }) => {
+  await mockDesktop(page);
+  await page.goto('/');
+  const maximize = page.getByRole('button', { name: 'Maximize Activity map' });
+  await maximize.click();
+  const restore = page.getByRole('button', { name: 'Restore Activity map' });
+  const timeline = page.getByRole('button', { name: 'Timeline', exact: true });
+  await timeline.press('Enter');
+  const bar = page.getByRole('region', { name: 'Timeline playback' });
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeHidden();
+  await expect(timeline).toBeFocused();
+  await expect(restore).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(maximize).toBeFocused();
 });
 
 test('desktop timeline panel reflows without horizontal overflow', async ({ page }) => {
