@@ -141,7 +141,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
         disabled={fileAction !== null || timelineBase !== null}
         error={formError}
         pending={pending}
-        status={timelineBase ? 'Timeline window applied. Close playback to restore the previous scope.' : statusNote}
+        status={statusNote}
         onOpenComparison={() => setComparisonOpen(true)}
         timelineOpen={timelineBase !== null}
         onToggleTimeline={() => setTimelineBase(applied)}

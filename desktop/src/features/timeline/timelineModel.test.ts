@@ -25,7 +25,9 @@ describe('desktop timeline playback model', () => {
       startInclusive: '2025-05-31', endExclusive: '2025-06-07', categories: ['inspection'], regionCodes: ['ID-JK'],
     });
     expect(initialTimelineStep({ ...all, startInclusive: '2025-06-02' }, range)).toBe(2);
-    expect(timelineWindowLabel(range, 0)).toContain('2025');
+    expect(timelineWindowLabel(range, 0)).toBe('31 May – 6 Jun 2025');
+    expect(timelineWindowLabel(range, 25)).toBe('25 Jun – 1 Jul 2025');
+    expect(playbackSpeeds.map(({ label }) => label)).toEqual(['0.5×', '1×', '2×']);
     expect(playbackSpeeds.map(({ intervalMs }) => intervalMs)).toEqual([1400, 700, 350]);
   });
 

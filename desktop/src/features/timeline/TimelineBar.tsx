@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DatasetInfo, Filter } from '@/entities/contracts';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/layout/IconButton';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { fullDay } from '@/shared/lib/format';
 import {
   initialTimelineStep, playbackSpeeds, timelineFilter, timelineRange, timelineWindow, timelineWindowLabel, type PlaybackSpeed,
 } from './timelineModel';
@@ -50,8 +50,6 @@ export function TimelineBar({
     };
   }, [playing, position, speed, range?.maxStep]);
 
-
-
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
@@ -81,52 +79,90 @@ export function TimelineBar({
     setPosition(clamped);
     applyWindow(clamped);
   };
+  const hasWindows = !!range && range.maxStep > 0;
   const windowLabel = range ? timelineWindowLabel(range, position) : '';
   const currentWindow = range ? timelineWindow(range, position) : null;
+  const sliderValueText = range && currentWindow
+    ? `Window ${position + 1} of ${range.maxStep + 1}: ${timelineWindowLabel(range, position)} WIB`
+    : undefined;
+  const progress = hasWindows && range ? position / range.maxStep : 0;
 
   return (
-    <section aria-label="Timeline playback" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-divider bg-surface-subtle px-3 py-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <h2 className="text-[13px] font-semibold">Timeline playback</h2>
-        <span className="text-label text-text-secondary">
-          {range ? `${range.windowDays}-day window (WIB) · ${windowLabel}` : 'A date range is needed for timeline playback.'}
-        </span>
+    <section aria-label="Timeline playback" className="timeline-panel mb-3">
+      <header className="timeline-panel-header">
+        <div className="timeline-panel-heading">
+          <h2 className="text-[13px] leading-4 font-semibold">Timeline playback</h2>
+          {range && <span className="text-label text-text-secondary">{range.windowDays}-day window (WIB)</span>}
+        </div>
+        <IconButton label="Close timeline playback" icon={<X size={16} aria-hidden />} onClick={onClose} />
+      </header>
+      <div className="timeline-panel-playback">
+        <div className="timeline-playback-actions">
+          <Button variant="default" onClick={togglePlay} disabled={!hasWindows} aria-label={playing ? 'Pause timeline' : 'Play timeline'}>
+            {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+            {playing ? 'Pause' : 'Play'}
+          </Button>
+          <IconButton
+            label="Reset timeline"
+            icon={<RotateCcw size={16} aria-hidden />}
+            variant="ghost"
+            onClick={reset}
+            disabled={!range}
+          />
+        </div>
+        {range ? (
+          <>
+            <span className="timeline-panel-range">{windowLabel}</span>
+            {hasWindows ? (
+              <div className="timeline-slider-field">
+                <div className="timeline-slider-wrap">
+                  <div className="timeline-slider-track" aria-hidden="true">
+                    <span className="timeline-slider-fill" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                  <input
+                    type="range"
+                    className="timeline-slider"
+                    aria-label="Timeline window position"
+                    aria-valuetext={sliderValueText}
+                    min={0}
+                    max={range.maxStep}
+                    step={1}
+                    value={position}
+                    onChange={(event) => seek(Number(event.target.value))}
+                  />
+                </div>
+                <div className="timeline-panel-domain">
+                  <span>{fullDay(range.start)}</span>
+                  <span>{fullDay(range.endInclusive)}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="timeline-panel-note">This date range fits in one bounded window.</p>
+            )}
+            <span className="timeline-panel-progress">{position + 1} / {range.maxStep + 1}</span>
+            <span className="sr-only" aria-live="polite">{`${windowLabel}, window ${position + 1} of ${range.maxStep + 1}`}</span>
+          </>
+        ) : (
+          <p className="timeline-panel-note">A date range is needed for timeline playback.</p>
+        )}
+        <div className="timeline-speed" role="group" aria-label="Playback speed">
+          {playbackSpeeds.map((entry) => {
+            const selected = speed === entry.value;
+            return (
+              <button
+                key={entry.value}
+                type="button"
+                className="timeline-speed-button"
+                aria-label={`${entry.label} speed`}
+                aria-pressed={selected}
+                onClick={() => setSpeed(entry.value)}
+              >
+                {entry.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className="flex items-center gap-1">
-        <Button size="sm" variant="outline" onClick={togglePlay} disabled={!range || range.maxStep <= 0} aria-label={playing ? 'Pause timeline' : 'Play timeline'}>
-          {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
-          {playing ? 'Pause' : 'Play'}
-        </Button>
-        <Button size="sm" variant="outline" onClick={reset} disabled={!range} aria-label="Reset timeline">
-          <RotateCcw size={14} aria-hidden /> Reset
-        </Button>
-        <Select value={speed} onValueChange={(value) => setSpeed(value as PlaybackSpeed)}>
-          <SelectTrigger aria-label="Playback speed" className="h-7 w-[4.8rem]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {playbackSpeeds.map((entry) => <SelectItem key={entry.value} value={entry.value}>{entry.label} speed</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex min-w-48 flex-1 items-center gap-2">
-        <input
-          type="range"
-          className="timeline-slider h-7 min-w-24 flex-1"
-          aria-label="Timeline window position"
-          min={0}
-          max={Math.max(range?.maxStep ?? 0, 1)}
-          step={1}
-          value={position}
-          disabled={!range || range.maxStep <= 0}
-          onChange={(event) => seek(Number(event.target.value))}
-        />
-        <span className="text-label whitespace-nowrap text-text-secondary tabular-nums" aria-live="polite">
-          {range ? `Window ${position + 1} of ${range.maxStep + 1}` : 'Unavailable'}
-          {currentWindow ? ` · ${currentWindow.start} to ${currentWindow.endInclusive}` : ''}
-        </span>
-      </div>
-      <IconButton label="Close timeline playback" icon={<X size={16} aria-hidden />} onClick={onClose} />
     </section>
   );
 }

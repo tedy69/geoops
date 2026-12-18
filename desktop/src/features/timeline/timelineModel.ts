@@ -1,11 +1,11 @@
 import type { DatasetInfo, Filter } from '@/entities/contracts';
-import { fullDay, shiftCalendarDay } from '@/shared/lib/format';
+import { fullDay, shiftCalendarDay, shortDay } from '@/shared/lib/format';
 
 export const TIMELINE_WINDOW_DAYS = 7;
 export const playbackSpeeds = [
-  { value: '0.5x', label: '0.5x', intervalMs: 1400 },
-  { value: '1x', label: '1x', intervalMs: 700 },
-  { value: '2x', label: '2x', intervalMs: 350 },
+  { value: '0.5x', label: '0.5×', intervalMs: 1400 },
+  { value: '1x', label: '1×', intervalMs: 700 },
+  { value: '2x', label: '2×', intervalMs: 350 },
 ] as const;
 export type PlaybackSpeed = typeof playbackSpeeds[number]['value'];
 
@@ -56,5 +56,8 @@ export function initialTimelineStep(baseFilter: Filter, range: TimelineRange): n
 
 export function timelineWindowLabel(range: TimelineRange, index: number) {
   const window = timelineWindow(range, index);
-  return `${fullDay(window.start)} to ${fullDay(window.endInclusive)}`;
+  if (window.start === window.endInclusive) return fullDay(window.start);
+  return window.start.slice(0, 4) === window.endInclusive.slice(0, 4)
+    ? `${shortDay(window.start)} – ${fullDay(window.endInclusive)}`
+    : `${fullDay(window.start)} – ${fullDay(window.endInclusive)}`;
 }

@@ -22,6 +22,11 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   const sliderValue = () => slider.evaluate((element) => Number((element as HTMLInputElement).value));
   await expect.poll(sliderValue).toBe(0);
   await expect(bar).toContainText('7-day window (WIB)');
+  await expect(bar).toContainText('1 Jul – 7 Jul 2025');
+  await expect(bar.locator('.timeline-panel-domain')).toContainText('1 Jul 2025');
+  await expect(bar.locator('.timeline-panel-domain')).toContainText('1 Oct 2025');
+  await expect(bar.getByText(/^1 \/ \d+$/)).toBeVisible();
+  await expect(bar.locator('.timeline-slider-fill')).toHaveCSS('width', '0px');
   await expect.poll(() => page.getByRole('definition').first().textContent()).not.toBe('2,000');
   await capture(page, 'desktop-timeline-light');
 
@@ -37,16 +42,30 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   const callsWhilePaused = await page.evaluate(() => (window as unknown as MockWindow).geoopsTest.calls.filter((call) => call.command === 'query_workspace').length);
   expect(callsWhilePaused).toBe(pausedCalls);
 
+  const rangeBeforeSeek = await bar.locator('.timeline-panel-range').textContent();
   await slider.focus();
   await page.keyboard.press('ArrowRight');
   await expect.poll(sliderValue).toBeGreaterThan(pausedAt);
+  await expect(bar.locator('.timeline-panel-range')).not.toHaveText(rangeBeforeSeek ?? '');
+  const hasVisibleFocusRing = (locator: typeof slider) => locator.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return element.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+  });
+  expect(await hasVisibleFocusRing(slider)).toBe(true);
+  await page.keyboard.press('Tab');
+  const nextFocus = bar.getByRole('button', { name: '0.5× speed' });
+  await expect(nextFocus).toBeFocused();
+  expect(await hasVisibleFocusRing(nextFocus)).toBe(true);
   await bar.getByRole('button', { name: 'Reset timeline' }).click();
   await expect.poll(sliderValue).toBe(0);
-  await bar.getByRole('combobox', { name: 'Playback speed' }).click();
-  await page.getByRole('option', { name: '2x speed' }).click();
+  await expect(bar.getByRole('button', { name: '1× speed' })).toHaveAttribute('aria-pressed', 'true');
+  await bar.getByRole('button', { name: '2× speed' }).click();
+  await expect(bar.getByRole('button', { name: '2× speed' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar.getByRole('button', { name: '1× speed' })).toHaveAttribute('aria-pressed', 'false');
   await bar.getByRole('button', { name: 'Play timeline' }).click();
   await expect.poll(sliderValue, { timeout: 3000 }).not.toBe(0);
   await bar.getByRole('button', { name: 'Pause timeline' }).click();
+  await expect(bar.locator('.timeline-slider-fill')).not.toHaveCSS('width', '0px');
   await capture(page, 'desktop-timeline-scrubbed');
 
   const lastCall = await page.evaluate(() => {
@@ -56,7 +75,37 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   expect(lastCall?.scope?.filter?.startInclusive).toBeTruthy();
   expect(lastCall?.scope?.filter?.endExclusive).toBeTruthy();
 
+  await slider.focus();
+  await slider.press('End');
+  await expect.poll(sliderValue).toBe(Number(await slider.getAttribute('max')));
+  const lastWindowLabel = await bar.locator('.timeline-panel-range').textContent();
+  await bar.getByRole('button', { name: '0.5× speed' }).click();
+  await bar.getByRole('button', { name: 'Play timeline' }).click();
+  await expect.poll(sliderValue, { timeout: 1200 }).toBe(0);
+  await expect(bar).toContainText('1 Jul – 7 Jul 2025');
+  expect(lastWindowLabel).not.toBe('1 Jul – 7 Jul 2025');
+  await bar.getByRole('button', { name: 'Pause timeline' }).click();
+
   await bar.getByRole('button', { name: 'Close timeline playback' }).click();
   await expect(bar).toBeHidden();
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
+});
+
+test('desktop timeline panel reflows without horizontal overflow', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await mockDesktop(page);
+  await page.goto('/');
+  await expect(page.getByRole('definition').first()).toHaveText('2,000');
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+  const bar = page.getByRole('region', { name: 'Timeline playback' });
+  await expect(bar).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  const bounds = await bar.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(1024);
+  await page.setViewportSize({ width: 480, height: 820 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await expect(bar).toBeVisible();
 });
