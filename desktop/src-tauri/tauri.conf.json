@@ -23,7 +23,7 @@
   },
   "bundle": {
     "active": true,
-    "icon": ["../../shared/branding/app-icon.png"],
+    "icon": ["../../shared/branding/app-icon.png", "../../shared/branding/app-icon.ico"],
     "resources": {
       "../../shared/datasets/demo.json": "data/datasets/demo.json",
       "../../shared/map-styles/": "data/map-styles/",
