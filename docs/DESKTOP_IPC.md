@@ -1,6 +1,6 @@
 # GeoOps desktop IPC
 
-Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects them to the desktop workbench and adds chart PNG output. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
+Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects them to the desktop workbench and adds chart PNG output. Phase 04 wires `get_node_detail` to the network node inspector and map/graph selection. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
 
 ## Dataset lifecycle and files
 
@@ -52,4 +52,4 @@ Register a unique `queryId` for each workspace request. Reuse the exact `scope` 
 
 One activity contributes one marker and one count to its day, category and region. `valueTotals` contains `{ unit, total }` entries by unit, with `null` when a sum exceeds the numeric range. Date bounds apply to each instant's `Asia/Jakarta` local date. `null` opens either side of the range and `[]` selects all for a facet. Daily trends include zero buckets for spans up to 3,660 days. Wider ranges return days with activity to bound the response. Coverage for an equal-length prior comparison is the dataset's earliest through latest local activity date, inclusive. With no prior window coverage, comparison is `null`. With a zero prior count, absolute change is still available and `percentChange` is `null`.
 
-Graph nodes include matching assets and their owning facilities. Only explicit undirected links between visible endpoints become edges. Weight has no effect on degree or centrality. Isolated nodes have degree zero. The detail command returns direct neighbors and the size of the connected component containing the node. Graph seeds use the same coordinates for retained nodes as filters change.
+Graph nodes include matching assets and their owning facilities. Only explicit undirected links between visible endpoints become edges. Weight has no effect on degree or centrality. Isolated nodes have degree zero. The detail command returns direct neighbors and the size of the connected component containing the node. Graph seeds use the same coordinates for retained nodes as filters change. The Phase 04 desktop store calls `get_node_detail` when an asset or facility is selected and ignores a response whose request identity was superseded; node selection, neighbor buttons and the network inspector all reuse that same revisioned scope.

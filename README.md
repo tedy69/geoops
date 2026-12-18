@@ -1,6 +1,6 @@
 # GeoOps
 
-GeoOps is a desktop and Android workspace for reviewing synthetic facility activity across Indonesia. The desktop workbench currently supports charts, global filters, records, and local file workflows. Both projects share deterministic datasets, contracts, design tokens and licensed resources.
+GeoOps is a desktop and Android workspace for reviewing synthetic facility activity across Indonesia. The desktop workbench supports the map, network graph, charts, global filters, records and local file workflows; Android provides a native Compose application with Room persistence, analytics, MapLibre Native map, Compose Canvas network graph and foreground Nearby assets. Both projects share deterministic datasets, contracts, design tokens and licensed resources.
 
 - [Desktop setup and build](desktop/README.md)
 - [Android setup and build](mobile/README.md)

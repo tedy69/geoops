@@ -9,4 +9,4 @@ These captures show the production frontend rendered in Chrome with the browser 
 | Empty scope at 1440×900 | [Open screenshot](browser-empty.png) |
 | Recoverable load error at 1024×768 | [Open screenshot](browser-load-error.png) |
 
-Regenerate from `desktop/` with `GEOOPS_CAPTURE=1 pnpm test:integration`.
+These captures were taken at the original Phase 03 checkpoint. See the [refinement captures](../phase-03-refinement/README.md) for the current layout.
