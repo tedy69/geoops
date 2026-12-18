@@ -20,7 +20,7 @@ async function capture(page: Page, name: string) {
 async function graphPixels(graph: Locator, page: Page) {
   const image = await graph.screenshot({
     scale: 'css',
-    style: '.graph-search, [data-slot=combobox-content], .viewport-controls, .graph-inspector { visibility: hidden }',
+    style: '.graph-search, .graph-search *, [data-slot=combobox-content], [data-slot=combobox-content] *, .viewport-controls, .viewport-controls *, .graph-inspector, .graph-inspector * { visibility: hidden !important; transition: none !important }',
   });
   return page.evaluate(async (png) => {
     const image = new Image();
