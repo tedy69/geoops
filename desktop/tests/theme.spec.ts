@@ -26,6 +26,9 @@ test('appearance preference switches semantic themes, persists, and follows the 
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await setAppearance(page, 'Dark');
+  const switchStarted = Date.now();
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  console.log(`[GEOOPS_PERF] desktopThemeSwitchMs=${Date.now() - switchStarted}`);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(255, 255, 255)');
