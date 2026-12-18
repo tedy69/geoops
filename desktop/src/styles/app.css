@@ -223,6 +223,32 @@
   gap: 8px 12px;
 }
 
+.scope-fields .date-input {
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
+.scope-fields .date-input:disabled::-webkit-datetime-edit,
+.scope-fields .date-input:disabled::-webkit-date-and-time-value {
+  color: var(--text-disabled);
+  -webkit-text-fill-color: var(--text-disabled);
+  opacity: 1;
+}
+
+.scope-fields [data-slot='input-group']:has(input:disabled) {
+  border-color: var(--divider);
+  background: var(--surface-disabled);
+}
+
+.scope-fields [data-slot='input-group'] input:disabled {
+  background: transparent;
+}
+
+.scope-actions button:disabled[data-variant='ghost'] {
+  border-color: var(--divider);
+  background: var(--surface-disabled);
+}
+
 .kpi-band {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -27,6 +27,8 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   await expect(bar.locator('.timeline-panel-domain')).toContainText('1 Oct 2025');
   await expect(bar.getByText(/^1 \/ \d+$/)).toBeVisible();
   await expect(bar.locator('.timeline-slider-fill')).toHaveCSS('width', '0px');
+  await expect(page.getByRole('combobox', { name: 'Category' })).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: 'Region' })).toBeDisabled();
   await expect.poll(() => page.getByRole('definition').first().textContent()).not.toBe('2,000');
   await capture(page, 'desktop-timeline-light');
 
@@ -95,6 +97,8 @@ test('desktop timeline panel reflows without horizontal overflow', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1024, height: 768 });
   await mockDesktop(page);
+  await expect(page.getByRole('combobox', { name: 'Category' })).toBeEnabled();
+  await expect(page.getByRole('combobox', { name: 'Region' })).toBeEnabled();
   await page.goto('/');
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
   await page.getByRole('button', { name: 'Timeline', exact: true }).click();
