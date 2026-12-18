@@ -5,6 +5,7 @@ import com.geoops.app.domain.model.DatasetInfo
 import com.geoops.app.domain.model.Filter
 import com.geoops.app.domain.model.TableOptions
 import com.geoops.app.domain.model.WorkspaceSnapshot
+import com.geoops.app.feature.playback.PlaybackUiState
 
 data class WorkspaceUiState(
     val initializing: Boolean = true,
@@ -19,6 +20,7 @@ data class WorkspaceUiState(
     val tableError: String? = null,
     val tableOptions: TableOptions = TableOptions(),
     val searchDraft: String = "",
+    val playback: PlaybackUiState = PlaybackUiState(),
 ) {
     val hasActiveFilter: Boolean
         get() = filter.startInclusive != null ||

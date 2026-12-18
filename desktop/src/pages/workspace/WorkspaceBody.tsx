@@ -1,13 +1,14 @@
 import { AlertCircle, BarChart3, LineChart, Map as MapIcon } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import type { ChartKind, DatasetInfo } from '@/entities/contracts';
+import type { ChartKind, DatasetInfo, Filter } from '@/entities/contracts';
 import { clearFilter, workbenchStore } from '@/stores/workbench';
 import { Button } from '@/shared/components/ui/button';
 import { Widget, type WidgetId } from '@/shared/components/layout/Widget';
 import { KpiStrip } from '@/features/dashboard/KpiStrip';
 import { ScopeBar } from '@/features/filters/ScopeBar';
 import { formFilter, hasUnappliedChanges, initialFields, scopeDates, type ScopeFields } from '@/features/filters/scope';
+import { TimelineBar } from '@/features/timeline/TimelineBar';
 import { ChartDataDialog } from '@/features/analytics/ChartDataDialog';
 import { ChartWidget } from '@/features/analytics/ChartWidget';
 import { ComparisonDialog } from '@/features/comparison/ComparisonDialog';
@@ -30,6 +31,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   const [fullscreen, setFullscreen] = useState<WidgetId | null>(null);
   const [chartDataOrigin, setChartDataOrigin] = useState<ChartKind | null>(null);
   const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [timelineBase, setTimelineBase] = useState<Filter | null>(null);
   const comparison = useStore(workbenchStore, (state) => state.comparison);
   const comparisonStatus = useStore(workbenchStore, (state) => state.comparisonStatus);
   const comparisonError = useStore(workbenchStore, (state) => state.comparisonError);
@@ -47,7 +49,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   ].join(' · ');
   const busy = status === 'loading';
   const actions = workbenchStore.getState();
-  const pending = hasUnappliedChanges(fields, requested, dataset);
+  const pending = hasUnappliedChanges(fields, requested, dataset) && timelineBase === null;
   const statusNote = busy
     ? (snapshot ? 'Updating. Showing the previous results.' : 'Loading workspace…')
     : error && snapshot ? 'Showing the previous results.' : null;
@@ -80,6 +82,7 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   };
 
   const clear = () => {
+    setTimelineBase(null);
     setFields(initialFields(dataset));
     setFormError(null);
     void actions.applyFilter(clearFilter);
@@ -91,11 +94,17 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
     }
     try {
       const filter = formFilter(fields);
+      setTimelineBase(null);
       setFormError(null);
       void actions.applyFilter(filter);
     } catch {
       setFormError('Enter dates in the supported calendar range.');
     }
+  };
+  const closeTimeline = () => {
+    const base = timelineBase;
+    setTimelineBase(null);
+    if (base) void workbenchStore.getState().applyFilter(base);
   };
 
   const chartWidget = (id: ChartKind) => (
@@ -129,13 +138,23 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
         setFields={(next) => { setFields(next); setFormError(null); }}
         apply={apply}
         clear={clear}
-        disabled={fileAction !== null}
+        disabled={fileAction !== null || timelineBase !== null}
         error={formError}
         pending={pending}
-        status={statusNote}
+        status={timelineBase ? 'Timeline window applied. Close playback to restore the previous scope.' : statusNote}
         onOpenComparison={() => setComparisonOpen(true)}
+        timelineOpen={timelineBase !== null}
+        onToggleTimeline={() => setTimelineBase(applied)}
         compareButtonRef={comparisonButton}
       />
+      {timelineBase && (
+        <TimelineBar
+          baseFilter={timelineBase}
+          dataset={dataset}
+          onApplyFilter={(filter) => { void workbenchStore.getState().applyFilter(filter); }}
+          onClose={closeTimeline}
+        />
+      )}
       {!fullscreen && error && (
         <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 border-l-2 border-border-selected bg-surface-subtle px-3 py-2 text-[13px]">
           <span className="flex items-center gap-2"><AlertCircle size={16} aria-hidden />{error}</span>

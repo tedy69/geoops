@@ -27,6 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,6 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -68,6 +74,9 @@ import com.geoops.app.feature.detail.DetailViewModel
 import com.geoops.app.feature.filters.FilterSheet
 import com.geoops.app.feature.map.MapRoute
 import com.geoops.app.feature.network.NetworkRoute
+import com.geoops.app.feature.playback.LocalPlaybackUi
+import com.geoops.app.feature.playback.PlaybackUi
+import com.geoops.app.feature.playback.PlaybackUiActions
 import com.geoops.app.feature.settings.SettingsScreen
 import com.geoops.app.feature.workspace.WorkspaceViewModel
 
@@ -104,6 +113,30 @@ fun GeoOpsApp(
     var comparisonOpen by rememberSaveable { mutableStateOf(false) }
     val comparisonViewModel: ComparisonViewModel = hiltViewModel()
     val comparisonState by comparisonViewModel.state.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                viewModel.pausePlayback()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(currentRoute) {
+        if (currentRoute !in topLevelRoutes) viewModel.pausePlayback()
+    }
+    val playback = PlaybackUi(
+        state = state.playback,
+        actions = PlaybackUiActions(
+            onToggleOpen = viewModel::togglePlaybackPanel,
+            onPlayPause = viewModel::togglePlayback,
+            onReset = viewModel::resetPlayback,
+            onSeek = viewModel::seekPlayback,
+            onSpeed = viewModel::setPlaybackSpeed,
+            onClose = viewModel::closePlayback,
+        ),
+    )
 
     val navigateTop: (String) -> Unit = { target ->
         navController.navigate(target) {
@@ -117,6 +150,7 @@ fun GeoOpsApp(
     }
     val openFilters = { filtersOpen = true }
 
+    CompositionLocalProvider(LocalPlaybackUi provides playback) {
     Column(Modifier.fillMaxSize().background(GeoLight.SurfaceCanvas).imePadding()) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             NavHost(
@@ -199,6 +233,7 @@ fun GeoOpsApp(
                 onSelect = navigateTop,
             )
         }
+    }
     }
 
     val dataset = state.dataset

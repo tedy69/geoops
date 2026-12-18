@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.geoops.app.R
 import com.geoops.app.core.common.Formatters
+import com.geoops.app.core.designsystem.component.GeoIconButton
 import com.geoops.app.core.designsystem.theme.GeoDimens
 import com.geoops.app.core.designsystem.theme.GeoIcons
 import com.geoops.app.core.designsystem.theme.GeoLight
@@ -39,6 +41,8 @@ import com.geoops.app.core.designsystem.theme.GeoRadius
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.DatasetInfo
 import com.geoops.app.domain.model.Filter
+import com.geoops.app.feature.playback.LocalPlaybackUi
+import com.geoops.app.feature.playback.PlaybackPanel
 
 @Composable
 fun FilterToolbar(
@@ -70,45 +74,64 @@ fun FilterToolbar(
         }
     }.joinToString(" · ")
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = GeoSpace.S16, vertical = GeoSpace.S8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(GeoSpace.S8),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = GeoLight.TextSecondary,
-                    modifier = Modifier.size(GeoIcons.Small),
-                )
-                Spacer(Modifier.width(GeoSpace.S8))
-                Text(
-                    text = dateRange,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = GeoLight.TextPrimary,
-                    maxLines = 2,
+    val playback = LocalPlaybackUi.current
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = GeoSpace.S16, vertical = GeoSpace.S8),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(GeoSpace.S8),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.CalendarMonth,
+                        contentDescription = null,
+                        tint = GeoLight.TextSecondary,
+                        modifier = Modifier.size(GeoIcons.Small),
+                    )
+                    Spacer(Modifier.width(GeoSpace.S8))
+                    Text(
+                        text = dateRange,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = GeoLight.TextPrimary,
+                        maxLines = 2,
+                    )
+                }
+                if (activeSummary.isNotEmpty()) {
+                    Text(
+                        text = activeSummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GeoLight.TextSecondary,
+                        maxLines = 2,
+                        modifier = Modifier.padding(start = GeoIcons.Small + GeoSpace.S8, top = 2.dp),
+                    )
+                }
+            }
+            if (playback != null) {
+                GeoIconButton(
+                    icon = Icons.Outlined.PlayCircle,
+                    contentDescription = stringResource(R.string.playback_title),
+                    onClick = playback.actions.onToggleOpen,
+                    enabled = dataset != null,
+                    selected = playback.state.open,
                 )
             }
-            if (activeSummary.isNotEmpty()) {
-                Text(
-                    text = activeSummary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GeoLight.TextSecondary,
-                    maxLines = 2,
-                    modifier = Modifier.padding(start = GeoIcons.Small + GeoSpace.S8, top = 2.dp),
-                )
-            }
+            FilterButton(
+                activeCount = activeCount,
+                enabled = dataset != null,
+                onClick = onOpenFilters,
+            )
         }
-        FilterButton(
-            activeCount = activeCount,
-            enabled = dataset != null,
-            onClick = onOpenFilters,
-        )
+        if (playback != null && playback.state.open) {
+            PlaybackPanel(
+                state = playback.state,
+                actions = playback.actions,
+                modifier = Modifier.padding(horizontal = GeoSpace.S16).padding(bottom = GeoSpace.S8),
+            )
+        }
     }
 }
 

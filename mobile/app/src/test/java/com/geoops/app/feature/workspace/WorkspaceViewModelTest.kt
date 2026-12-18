@@ -193,6 +193,58 @@ class WorkspaceViewModelTest {
     }
 
     @Test
+    fun timelinePlaybackStepsWindowStopsWhenPausedAndRestoresPreviousScope() = runTest {
+        val repository = FakeRepository()
+        val viewModel = WorkspaceViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.openPlayback()
+        advanceUntilIdle()
+        val opened = viewModel.state.value
+        assertTrue(opened.playback.open)
+        assertFalse(opened.playback.playing)
+        assertEquals(0, opened.playback.positionIndex)
+        assertEquals(108, opened.playback.maxStep)
+        assertEquals("2025-05-31", opened.filter.startInclusive.toString())
+        assertEquals("2025-06-07", opened.filter.endExclusive.toString())
+
+        viewModel.togglePlayback()
+        advanceTimeBy(700)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.playback.positionIndex)
+        assertEquals("2025-06-01", viewModel.state.value.filter.startInclusive.toString())
+        assertEquals("2025-06-08", viewModel.state.value.filter.endExclusive.toString())
+
+        viewModel.togglePlayback()
+        val callsPaused = repository.workspaceCalls.size
+        advanceTimeBy(3000)
+        runCurrent()
+        assertEquals(callsPaused, repository.workspaceCalls.size)
+
+        viewModel.resetPlayback()
+        advanceUntilIdle()
+        assertEquals(0, viewModel.state.value.playback.positionIndex)
+        assertEquals("2025-05-31", viewModel.state.value.filter.startInclusive.toString())
+
+        viewModel.setPlaybackSpeed(com.geoops.app.domain.model.PlaybackSpeed.Double)
+        viewModel.togglePlayback()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.playback.positionIndex)
+
+        viewModel.seekPlayback(108)
+        advanceUntilIdle()
+        assertEquals(108, viewModel.state.value.playback.positionIndex)
+        assertEquals("2025-09-22", viewModel.state.value.filter.endExclusive?.minusDays(1).toString())
+
+        viewModel.closePlayback()
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.playback.open)
+        assertEquals(Filter.All, viewModel.state.value.filter)
+        assertEquals(Filter.All, repository.workspaceCalls.last())
+    }
+
+    @Test
     fun sortingAndPaginationUpdateTableQueries() = runTest {
         val repository = FakeRepository()
         val viewModel = WorkspaceViewModel(repository)

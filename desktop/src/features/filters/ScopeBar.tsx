@@ -1,4 +1,4 @@
-import { ArrowLeftRight, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Play, RotateCcw } from 'lucide-react';
 import type { RefObject } from 'react';
 import type { DatasetInfo } from '@/entities/contracts';
 import { labelSlug } from '@/shared/lib/format';
@@ -21,10 +21,12 @@ type ScopeBarProps = {
   pending: boolean;
   status: string | null;
   onOpenComparison: () => void;
+  timelineOpen: boolean;
+  onToggleTimeline: () => void;
   compareButtonRef?: RefObject<HTMLButtonElement | null>;
 };
 
-export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status, onOpenComparison, compareButtonRef }: ScopeBarProps) {
+export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status, onOpenComparison, timelineOpen, onToggleTimeline, compareButtonRef }: ScopeBarProps) {
   const update = (field: keyof ScopeFields, value: string) => setFields({ ...fields, [field]: value });
   return (
     <form
@@ -62,6 +64,9 @@ export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, e
           onChange={(value) => update('region', value)}
         />
         <div className="scope-actions flex flex-wrap items-center gap-1">
+          <Button type="button" variant={timelineOpen ? 'default' : 'outline'} disabled={disabled} aria-pressed={timelineOpen} onClick={onToggleTimeline}>
+            <Play size={14} aria-hidden /> Timeline
+          </Button>
           <Button ref={compareButtonRef} type="button" variant="outline" disabled={disabled} onClick={onOpenComparison}>
             <ArrowLeftRight size={14} aria-hidden /> Compare
           </Button>

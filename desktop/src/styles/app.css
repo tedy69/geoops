@@ -412,6 +412,15 @@
   text-align: center;
 }
 
+.timeline-slider {
+  accent-color: var(--action-primary);
+  cursor: pointer;
+}
+
+.timeline-slider:disabled {
+  cursor: not-allowed;
+}
+
 .viewport-controls {
   position: absolute;
   top: 8px;

@@ -3,9 +3,12 @@ package com.geoops.app.feature.workspace
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.geoops.app.domain.model.Filter
+import com.geoops.app.domain.model.PlaybackSpeed
 import com.geoops.app.domain.model.SortColumn
 import com.geoops.app.domain.model.SortDirection
 import com.geoops.app.domain.model.TableOptions
+import com.geoops.app.domain.model.TimelineEngine
+import com.geoops.app.domain.model.TimelineRange
 import com.geoops.app.domain.repository.GeoOpsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -29,6 +33,9 @@ class WorkspaceViewModel @Inject constructor(
     private var workspaceJob: Job? = null
     private var tableJob: Job? = null
     private var searchJob: Job? = null
+    private var playbackJob: Job? = null
+    private var playbackBaseFilter: Filter? = null
+    private var playbackRange: TimelineRange? = null
 
     init {
         initialize()
@@ -63,6 +70,13 @@ class WorkspaceViewModel @Inject constructor(
     }
 
     fun applyFilter(filter: Filter) {
+        cancelPlaybackState()
+        applyFilterInternal(filter)
+    }
+
+    fun clearFilters() = applyFilter(Filter.All)
+
+    private fun applyFilterInternal(filter: Filter) {
         val reset = mutableState.value.tableOptions.copy(page = 0)
         mutableState.update {
             it.copy(filter = filter, tableOptions = reset, workspaceError = null, tableError = null)
@@ -71,7 +85,125 @@ class WorkspaceViewModel @Inject constructor(
         refreshTable()
     }
 
-    fun clearFilters() = applyFilter(Filter.All)
+    fun togglePlaybackPanel() {
+        if (mutableState.value.playback.open) closePlayback() else openPlayback()
+    }
+
+    fun openPlayback() {
+        val dataset = mutableState.value.dataset ?: return
+        val base = mutableState.value.filter
+        val range = TimelineEngine.range(base, dataset) ?: return
+        val initialStep = TimelineEngine.initialStep(base, range)
+        playbackBaseFilter = base
+        playbackRange = range
+        mutableState.update {
+            it.copy(
+                playback = it.playback.copy(
+                    open = true,
+                    playing = false,
+                    positionIndex = initialStep,
+                    maxStep = range.maxStep,
+                    rangeStart = range.start,
+                    rangeEndInclusive = range.endInclusive,
+                    windowDays = range.windowDays,
+                ),
+            )
+        }
+        applyPlaybackWindow(initialStep)
+    }
+
+    fun closePlayback() {
+        if (!mutableState.value.playback.open) return
+        val base = playbackBaseFilter ?: mutableState.value.filter
+        cancelPlaybackState()
+        applyFilterInternal(base)
+    }
+
+    fun togglePlayback() {
+        if (!mutableState.value.playback.open) return
+        if (mutableState.value.playback.playing) pausePlayback() else playPlayback()
+    }
+
+    private fun playPlayback() {
+        val playback = mutableState.value.playback
+        if (!playback.open || playback.maxStep <= 0) return
+        if (playback.positionIndex >= playback.maxStep) {
+            applyPlaybackWindow(0)
+        }
+        mutableState.update { it.copy(playback = it.playback.copy(playing = true)) }
+        schedulePlaybackJob()
+    }
+
+    private fun schedulePlaybackJob() {
+        playbackJob?.cancel()
+        val speed = mutableState.value.playback.speed
+        playbackJob = viewModelScope.launch {
+            while (isActive) {
+                delay(speed.intervalMillis)
+                val playback = mutableState.value.playback
+                if (!playback.open || !playback.playing) break
+                if (playback.positionIndex >= playback.maxStep) {
+                    mutableState.update { it.copy(playback = it.playback.copy(playing = false)) }
+                    break
+                }
+                val next = playback.positionIndex + 1
+                applyPlaybackWindow(next)
+                if (next >= playback.maxStep) {
+                    mutableState.update { it.copy(playback = it.playback.copy(positionIndex = next, playing = false)) }
+                    break
+                }
+            }
+        }
+    }
+
+    fun pausePlayback() {
+        playbackJob?.cancel()
+        playbackJob = null
+        mutableState.update { it.copy(playback = it.playback.copy(playing = false)) }
+    }
+
+    fun resetPlayback() {
+        if (!mutableState.value.playback.open) return
+        playbackJob?.cancel()
+        playbackJob = null
+        mutableState.update { it.copy(playback = it.playback.copy(playing = false)) }
+        applyPlaybackWindow(0)
+    }
+
+    fun seekPlayback(index: Int) {
+        val playback = mutableState.value.playback
+        if (!playback.open) return
+        playbackJob?.cancel()
+        playbackJob = null
+        val clamped = index.coerceIn(0, playback.maxStep)
+        mutableState.update { it.copy(playback = it.playback.copy(playing = false)) }
+        applyPlaybackWindow(clamped)
+    }
+
+    fun setPlaybackSpeed(speed: PlaybackSpeed) {
+        val playback = mutableState.value.playback
+        if (!playback.open) return
+        mutableState.update { it.copy(playback = it.playback.copy(speed = speed)) }
+        if (playback.playing) schedulePlaybackJob()
+    }
+
+    private fun applyPlaybackWindow(index: Int) {
+        val base = playbackBaseFilter ?: return
+        val range = playbackRange ?: return
+        val clamped = index.coerceIn(0, range.maxStep)
+        mutableState.update { it.copy(playback = it.playback.copy(positionIndex = clamped)) }
+        applyFilterInternal(TimelineEngine.windowFilter(base, range, clamped))
+    }
+
+    private fun cancelPlaybackState() {
+        playbackJob?.cancel()
+        playbackJob = null
+        playbackBaseFilter = null
+        playbackRange = null
+        if (mutableState.value.playback.open || mutableState.value.playback.playing) {
+            mutableState.update { it.copy(playback = it.playback.copy(open = false, playing = false)) }
+        }
+    }
 
     private fun refreshWorkspace() {
         workspaceJob?.cancel()
