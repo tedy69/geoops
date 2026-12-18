@@ -237,6 +237,17 @@ class WorkspaceViewModelTest {
         assertEquals(108, viewModel.state.value.playback.positionIndex)
         assertEquals("2025-09-22", viewModel.state.value.filter.endExclusive?.minusDays(1).toString())
 
+        viewModel.togglePlayback()
+        runCurrent()
+        assertTrue(viewModel.state.value.playback.playing)
+        assertEquals(0, viewModel.state.value.playback.positionIndex)
+        assertEquals("2025-05-31", viewModel.state.value.filter.startInclusive.toString())
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.playback.positionIndex)
+        assertEquals("2025-06-01", viewModel.state.value.filter.startInclusive.toString())
+        viewModel.pausePlayback()
+
         viewModel.closePlayback()
         advanceUntilIdle()
         assertFalse(viewModel.state.value.playback.open)

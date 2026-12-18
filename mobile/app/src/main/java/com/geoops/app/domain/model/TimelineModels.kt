@@ -6,9 +6,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 enum class PlaybackSpeed(val label: String, val intervalMillis: Long) {
-    Half("0.5x", 1400L),
-    Normal("1x", 700L),
-    Double("2x", 350L),
+    Half("0.5×", 1400L),
+    Normal("1×", 700L),
+    Double("2×", 350L),
 }
 
 data class TimelineRange(
