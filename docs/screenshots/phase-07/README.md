@@ -1,5 +1,9 @@
 # Phase 07 runtime captures
 
+The Phase 07 P0 captures below remain linked to the [P0 audit](../../testing/PHASE_07.md). Phase 07 P1 appearance (light/dark), comparison and timeline captures are indexed separately in [p1/README.md](p1/README.md): 28 final images covering macOS WKWebView/Chrome and Android emulator standard, dark and compact states.
+
+Across both folders, **79 non-TalkBack PNGs** (51 P0 + 28 P1) pass an 8-bit RGB `R = G = B` pixel scan. The three TalkBack captures in this folder include Android's green system accessibility focus indicator overlay.
+
 ## Desktop
 
 Native GeoOps 0.1.0 on macOS arm64. WKWebView captures use the host's 2× pixel density; the sizes below are CSS viewports. The comparator captures come from Chrome with stand-in IPC.
@@ -33,4 +37,4 @@ Native Android 16, API 36 emulator, default 1080×2400 at 420 dpi. Compact captu
 | Benchmark build | [Home](android-benchmark-home.png), [Map](android-benchmark-map.png), [Network](android-benchmark-network.png) |
 | TalkBack system overlay | [Home focus ring](android-talkback-home.png), [Filters focus/activated](android-talkback-filters-focus.png), [focus traversal](android-talkback-focus.png) |
 
-The 51 non-TalkBack screenshots pass an 8-bit RGB `R = G = B` pixel check. The three TalkBack captures include Android's green system accessibility focus indicator drawn by the OS overlay; that is not an app color token. Application surfaces beneath it remain monochrome.
+The 51 non-TalkBack P0 screenshots above pass an 8-bit RGB `R = G = B` pixel check; the 28 P1 captures in [p1/README.md](p1/README.md) pass the same check. The three TalkBack captures include Android's green system accessibility focus indicator drawn by the OS overlay; that is not an app color token. Application surfaces beneath it remain monochrome.

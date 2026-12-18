@@ -1,6 +1,6 @@
 # GeoOps desktop IPC
 
-Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects them to the desktop workbench and adds chart PNG output. Phase 04 wires `get_node_detail` to the network node inspector and map/graph selection. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
+Phase 02 provides the Rust command handlers and native file dialogs. Phase 03 connects them to the desktop workbench and adds chart PNG output. Phase 04 wires `get_node_detail` to the network node inspector and map/graph selection. Phase 07 adds read-only `compare_workspaces` for cohort comparison. The shared [v1 schema](../shared/schemas/geoops-v1.schema.json) defines the data and workspace response shapes. Tauri command arguments and serialized records use camelCase unless a tagged value is shown otherwise.
 
 ## Dataset lifecycle and files
 
@@ -42,11 +42,14 @@ Errors returned by command handlers use `{ code, message }`. `code` is one of `i
 | Invoke command | Arguments | Result |
 | --- | --- | --- |
 | `query_workspace` | `{ scope }` | The scope fields at the root of `WorkspaceSnapshot`, along with summary, trend, group counts, `valueTotals`, markers, graph, and the first 25 activity rows sorted newest first. |
+| `compare_workspaces` | `{ datasetRevision, requestId, primary, secondary }` | `{ datasetRevision, requestId, primary, secondary }`. Each side contains summary, trend, categories, regions, and `valueTotals` computed with the existing workspace rules for one filter; markers, graph, and rows are omitted. The command is read-only and does not register or replace the active workspace query. |
 | `query_activity_page` | `{ scope, options }` | `{ scope, result: { page, pageSize, totalCount, items, assetNames } }`. The name lookup covers the page's assets. Send `{}` for default options. |
 | `get_record_detail` | `{ scope, selection }` | `{ scope, result }`. Use `{ type: "activity", id }`, `{ type: "asset", id }` or `{ type: "facility", id }`. Activity details include its asset and facility. Asset details include its facility. |
 | `get_node_detail` | `{ scope, node }` | `{ scope, result: { node, neighbors, componentSize } }` for a visible `{ type: "asset" \| "facility", id }` endpoint. |
 
 Register a unique `queryId` for each workspace request. Reuse the exact `scope` returned by the workspace when requesting pages, details or exports. Rust rejects work whose revision or registered query has changed. When applying each response, match its revision and query ID to the current UI request. Also use a table request counter for changes to table search, sort or page within one scope.
+
+For comparison, send the active `datasetRevision` plus a unique `requestId` and two filters. Rust validates both filters and the request ID and rejects an unknown revision. The UI increments its comparison request counter on each request and clear, discards stale responses, and verifies the returned `datasetRevision` and `requestId` before showing a result. Comparison failures do not replace the active workspace.
 
 `options` for a page accepts zero-based `page`, `pageSize` from 1 to 100, optional `search`, and `sort` with `column` and `direction` (`asc` or `desc`). Columns are `timestamp`, `activityId`, `asset`, `region`, `category`, `status`, and `value`. Default is `timestamp` descending, with ID ascending as the tie-breaker for every sort. `value` groups by unit first. `region` sorts by catalog name. Status order is completed, scheduled, then needs-review for ascending sorts. Search is case-insensitive across activity ID, asset name, category, and region name/code. An out-of-range page returns no rows with the original total.
 
