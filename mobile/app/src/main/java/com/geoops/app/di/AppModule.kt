@@ -7,9 +7,13 @@ import com.geoops.app.data.local.dao.ActivityDao
 import com.geoops.app.data.local.dao.DatasetDao
 import com.geoops.app.data.local.dao.PlaceDao
 import com.geoops.app.data.local.dao.RelationshipDao
+import com.geoops.app.data.local.geo.BundledMapGeoSource
+import com.geoops.app.data.local.geo.MapGeoSource
+import com.geoops.app.data.location.AndroidLocationGateway
 import com.geoops.app.data.local.seed.BundledDatasetSource
 import com.geoops.app.data.local.seed.DatasetSource
 import com.geoops.app.data.repository.GeoOpsRepositoryImpl
+import com.geoops.app.domain.location.LocationGateway
 import com.geoops.app.domain.repository.GeoOpsRepository
 import dagger.Binds
 import dagger.Module
@@ -25,6 +29,10 @@ import kotlinx.coroutines.Dispatchers
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DefaultDispatcher
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -49,6 +57,10 @@ object AppModule {
     @Provides
     @IoDispatcher
     fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @Provides
+    @DefaultDispatcher
+    fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 }
 
 @Module
@@ -61,4 +73,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDatasetSource(implementation: BundledDatasetSource): DatasetSource
+
+    @Binds
+    @Singleton
+    abstract fun bindMapGeoSource(implementation: BundledMapGeoSource): MapGeoSource
+
+    @Binds
+    @Singleton
+    abstract fun bindLocationGateway(implementation: AndroidLocationGateway): LocationGateway
 }
