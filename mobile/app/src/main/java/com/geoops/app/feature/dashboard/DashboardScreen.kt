@@ -264,29 +264,27 @@ private fun KpiGrid(workspace: WorkspaceSnapshot) {
     )
     if (fontScale >= 1.6f) {
         Column(verticalArrangement = Arrangement.spacedBy(GeoSpace.S8)) {
-            metrics.forEachIndexed { index, (label, value, comparison) ->
+            metrics.forEach { (label, value, comparison) ->
                 MetricCard(
                     label = label,
                     value = value,
                     comparison = comparison,
-                    primary = index == 0,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(GeoSpace.S8)) {
-            metrics.chunked(2).forEachIndexed { rowIndex, rowMetrics ->
+            metrics.chunked(2).forEach { rowMetrics ->
                 Row(
                     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(GeoSpace.S8),
                 ) {
-                    rowMetrics.forEachIndexed { columnIndex, (label, value, comparison) ->
+                    rowMetrics.forEach { (label, value, comparison) ->
                         MetricCard(
                             label = label,
                             value = value,
                             comparison = comparison,
-                            primary = rowIndex == 0 && columnIndex == 0,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -301,13 +299,12 @@ private fun MetricCard(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    primary: Boolean = false,
     comparison: Comparison? = null,
 ) {
     val shape = RoundedCornerShape(GeoRadius.R4)
     Column(
         modifier = modifier
-            .background(if (primary) GeoLight.SurfaceSubtle else GeoLight.SurfacePanel, shape)
+            .background(GeoLight.SurfacePanel, shape)
             .border(GeoDimens.Hairline, GeoLight.Divider, shape)
             .padding(GeoDimens.CardPadding),
     ) {
