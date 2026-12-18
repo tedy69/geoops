@@ -10,7 +10,6 @@ These captures use the bundled synthetic demo in the running Android app and pac
 | Android 360×640, font 1.3 | [Wrapped controls](before/android-compact.png) | [Action and speed rows](after/android-compact.png) |
 | Android 411×914, font 2.0 | [Wrapped controls](before/android-font2.png) | [Action and speed rows, single-column KPIs](after/android-font2.png) |
 | macOS 1268×900, light | [Initial](before/native-normal-light.png) | [Initial](after/native-normal-light.png) |
-| macOS 1268×900, enabled filters | [Timeline closed](before/native-light-filters.png) | [Timeline closed](after/native-light-filters.png) |
 | macOS 1024×768, dark | [Initial](before/native-1024.png) | [Initial](after/native-1024.png) |
 | macOS 480×420 configured minimum, dark | [Scrolled to timeline](before/native-minimum-scrolled.png) | [Scrolled to timeline](after/native-minimum-scrolled.png) |
 | macOS 1512×949 native fullscreen, dark | [Workbench](before/native-maximized.png) | [Workbench](after/native-maximized.png), [maximized map widget](after/native-maximized-map.png) |
@@ -24,4 +23,4 @@ These captures use the bundled synthetic demo in the running Android app and pac
 | Automatic stop at 2× | [87 / 87, Play available](after/android-completed.png) | [87 / 87, Play available](after/native-completed.png) |
 | Keyboard focus | [Play focus, dark](after/android-keyboard.png) | [Slider after ArrowRight](after/native-keyboard-slider.png), [speed after Tab](after/native-keyboard-speed.png), [Reset tooltip after Shift+Tab](after/native-reset-tooltip.png) |
 
-At 480×420, workspace scrolling brings the whole timeline into view. At 1024×768 the unchanged chart widgets have less vertical room; the 1440×900 and native fullscreen captures show the full workbench. The initial Android panel measures 612 → 518 device pixels, about 233 → 197dp, using its top and bottom dividers on the same emulator. See [progress](../../../PROGRESS.md#phase-07-final-timeline-pixel-polish-2026-12-19) for verification and limitations.
+At 480×420, workspace scrolling brings the whole timeline into view. At 1024×768 the unchanged chart widgets have less vertical room; the 1440×900 and native fullscreen captures show the full workbench. The initial Android panel measures 612 → 518 device pixels, about 233 → 197dp, using its top and bottom dividers on the same emulator. The [light workbench with enabled filters](before/native-light-filters.png) is a single native reference. Its byte-identical duplicate was replaced by [matched Phase 08 Escape comparisons](../../phase-08/README.md).
