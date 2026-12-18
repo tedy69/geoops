@@ -70,4 +70,4 @@ See [architecture and data flow](docs/ARCHITECTURE.md), [technical decisions](do
 
 The stress fixture has 12,000 activities and 1,284 visible graph nodes. On an API 36 emulator with the Apple M4 host GPU, Android measured about 60 fps on Map and Records and 57 fps panning Network. SwiftShader fell below the interaction targets; physical-device performance remains unmeasured. The [performance report](docs/performance/PHASE_07.md) separates query timings, native WKWebView callback cadence and emulator frame measurements.
 
-See the [release manifest](docs/RELEASE.md) for artifact checksums, local verification, accessibility limitations and hosted CI status, and the [requirements](docs/REQUIREMENTS.md) for traceability.
+The [release manifest](docs/RELEASE.md) indexes the debug APK, macOS package and 3:49.5 native demo with checksums, plus local verification, accessibility limitations and hosted CI status. See [requirements](docs/REQUIREMENTS.md) for traceability.

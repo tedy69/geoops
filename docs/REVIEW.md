@@ -17,7 +17,9 @@ The [exploration](EXPLORATION.md) is the standalone design deliverable: three pe
 
 Use the packaged macOS app, the installed debug APK and bundled data. Keep the system picker confined to a folder with the repo's synthetic CSV/GeoJSON example and scratch exports. Label the Android GPS fix as simulated.
 
-`release/phase-08/GeoOps-Android-demo.mp4` contains the verified Android source footage: Home and playback at 0:00–0:20, Map and Nearby at 0:20–0:42, Network at 0:42–0:52, and offline relaunch and record detail at 0:52–1:04. The final edit still needs the desktop recording.
+The finished edit is `release/phase-08/GeoOps-0.1.0-native-demo.mp4` (**3:49.5**, 1280×720 H.264/AAC, synthesized narration): 0:00 title; 0:11 desktop linked workbench; 1:05 timeline, comparison and appearance; 1:51 native file workflow; 2:33 Android chapter; 3:37 architecture/testing summary. The Android source chapter remains at `release/phase-08/GeoOps-Android-demo.mp4` (64 seconds): Home and playback at 0:00–0:20, Map and Nearby at 0:20–0:42, Network at 0:42–0:52, and offline relaunch and record detail at 0:52–1:04.
+
+Use the table below if recording a replacement take. Keep the native app recordings; do not substitute browser stand-in IPC or a screenshot montage for the native desktop and file-dialog footage.
 
 | Time | Show on screen | Explain |
 | --- | --- | --- |
@@ -28,7 +30,7 @@ Use the packaged macOS app, the installed debug APK and bundled data. Keep the s
 | 3:20–3:50 | Enable airplane mode on the emulator, force-stop and relaunch, then open `EV-240` from Data. | Room and bundled geography support local browsing. The Map is an administrative reference layer with no street tiles. |
 | 3:50–4:10 | Hold on the app or show the architecture diagram and verification summary. | Point out the Rust command boundary, Room queries, shared fixture, and which tests use actual native targets. |
 
-To record the desktop chapter, use macOS Screenshot (`Shift+Command+5`) and select a region covering the GeoOps window and its file dialogs. Record the emulator directly with `adb shell screenrecord --time-limit 120 /sdcard/geoops-demo.mp4` and `adb pull /sdcard/geoops-demo.mp4` if a new Android take is needed. In an editor, fit the portrait Android crop without stretching it, include narration or captions, and export one 3–5 minute MP4. Verify screen text at normal playback size and check that the file reopens before handing it over. Do not substitute browser stand-in IPC or a screenshot montage for the native desktop and file-dialog footage.
+To record a replacement desktop chapter, use macOS Screen Recording or `screencapture -v -R x,y,w,h` with the packaged app frontmost and the temporary workspace folder selected in native file dialogs (do not show personal folders). Record the emulator with `adb shell screenrecord --time-limit 120 /sdcard/geoops-demo.mp4` and pull the file. The final artifact was composed with AVFoundation and contains no private desktop content; verify screen text at normal playback size and reopen the file before handing it over.
 
 ## Submission handoff
 
