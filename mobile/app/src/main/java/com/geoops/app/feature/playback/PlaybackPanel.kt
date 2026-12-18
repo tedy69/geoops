@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -152,14 +151,14 @@ fun PlaybackPanel(
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.playback_progress, state.positionIndex + 1, state.maxStep + 1),
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                color = GeoLight.TextSecondary,
-                maxLines = 1,
-            )
         }
+        Text(
+            text = stringResource(R.string.playback_progress, state.positionIndex + 1, state.maxStep + 1),
+            modifier = Modifier.align(Alignment.End),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            color = GeoLight.TextSecondary,
+            maxLines = 1,
+        )
         if (state.maxStep > 0) {
             Slider(
                 value = sliderValue,
