@@ -830,6 +830,29 @@ fn tauri_ipc_serializes_registered_workspace_and_detail_handlers() {
         .unwrap()["result"]["componentSize"],
         4
     );
+    let comparison = invoke(
+        "compare_workspaces",
+        json!({
+            "datasetRevision": 1,
+            "requestId": "compare-ipc",
+            "primary": {"startInclusive": "2025-06-01", "endExclusive": "2025-07-01", "categories": [], "regionCodes": []},
+            "secondary": {"startInclusive": "2025-05-31", "endExclusive": "2025-06-01", "categories": [], "regionCodes": []}
+        }),
+    )
+    .unwrap();
+    assert_eq!(comparison["datasetRevision"], 1);
+    assert_eq!(comparison["requestId"], "compare-ipc");
+    assert_eq!(comparison["primary"]["summary"]["activityCount"], 3);
+    assert_eq!(comparison["secondary"]["summary"]["activityCount"], 1);
+    // Comparison queries must not replace the active workspace query used by table/detail commands.
+    assert_eq!(
+        invoke(
+            "query_activity_page",
+            json!({"scope":scope,"options":{"page":1,"pageSize":1}})
+        )
+        .unwrap()["result"]["items"][0]["id"],
+        "EV-3"
+    );
     assert_eq!(
         invoke("load_default_dataset", json!({"expectedRevision":1})).unwrap()["datasetRevision"],
         2

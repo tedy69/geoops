@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, RotateCcw } from 'lucide-react';
+import type { RefObject } from 'react';
 import type { DatasetInfo } from '@/entities/contracts';
 import { labelSlug } from '@/shared/lib/format';
 import { Button } from '@/shared/components/ui/button';
@@ -19,9 +20,11 @@ type ScopeBarProps = {
   error: string | null;
   pending: boolean;
   status: string | null;
+  onOpenComparison: () => void;
+  compareButtonRef?: RefObject<HTMLButtonElement | null>;
 };
 
-export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status }: ScopeBarProps) {
+export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, error, pending, status, onOpenComparison, compareButtonRef }: ScopeBarProps) {
   const update = (field: keyof ScopeFields, value: string) => setFields({ ...fields, [field]: value });
   return (
     <form
@@ -59,6 +62,9 @@ export function ScopeBar({ dataset, fields, setFields, apply, clear, disabled, e
           onChange={(value) => update('region', value)}
         />
         <div className="scope-actions flex flex-wrap items-center gap-1">
+          <Button ref={compareButtonRef} type="button" variant="outline" disabled={disabled} onClick={onOpenComparison}>
+            <ArrowLeftRight size={14} aria-hidden /> Compare
+          </Button>
           <Button type="submit">Apply filters</Button>
           <Button variant="ghost" onClick={clear}>
             <RotateCcw size={14} aria-hidden /> Clear filters

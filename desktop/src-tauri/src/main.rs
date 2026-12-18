@@ -18,6 +18,7 @@ fn register_commands<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R
         commands::dataset_info,
         commands::load_default_dataset,
         commands::query_workspace,
+        commands::compare_workspaces,
         commands::query_activity_page,
         commands::get_record_detail,
         commands::get_node_detail,

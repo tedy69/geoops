@@ -132,6 +132,12 @@ impl AppState {
         Ok(query)
     }
 
+    pub(crate) fn dataset_at(&self, expected_revision: u64) -> Result<Arc<Dataset>> {
+        let store = self.lock()?;
+        store.check_revision(expected_revision)?;
+        Ok(Arc::clone(&store.active))
+    }
+
     pub(crate) fn query(&self, scope: &Scope) -> Result<Arc<Query>> {
         let store = self.lock()?;
         store.check_revision(scope.dataset_revision)?;

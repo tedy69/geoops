@@ -293,3 +293,34 @@ pub(crate) struct Scoped<T> {
     pub(crate) scope: Scope,
     pub(crate) result: T,
 }
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ComparisonSide {
+    pub(crate) summary: Summary,
+    pub(crate) trend: Vec<TrendBucket>,
+    pub(crate) categories: Vec<GroupCount>,
+    pub(crate) regions: Vec<GroupCount>,
+    pub(crate) value_totals: Vec<ValueTotal>,
+}
+
+impl From<WorkspaceSnapshot> for ComparisonSide {
+    fn from(snapshot: WorkspaceSnapshot) -> Self {
+        Self {
+            summary: snapshot.summary,
+            trend: snapshot.trend,
+            categories: snapshot.categories,
+            regions: snapshot.regions,
+            value_totals: snapshot.value_totals,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ComparisonResponse {
+    pub(crate) dataset_revision: u64,
+    pub(crate) request_id: String,
+    pub(crate) primary: ComparisonSide,
+    pub(crate) secondary: ComparisonSide,
+}

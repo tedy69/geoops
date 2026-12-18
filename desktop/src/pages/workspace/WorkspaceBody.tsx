@@ -10,6 +10,7 @@ import { ScopeBar } from '@/features/filters/ScopeBar';
 import { formFilter, hasUnappliedChanges, initialFields, scopeDates, type ScopeFields } from '@/features/filters/scope';
 import { ChartDataDialog } from '@/features/analytics/ChartDataDialog';
 import { ChartWidget } from '@/features/analytics/ChartWidget';
+import { ComparisonDialog } from '@/features/comparison/ComparisonDialog';
 import { chartDescriptions, chartTitles } from '@/features/analytics/chartOption';
 import { RecordsPanel } from '@/features/data-table/RecordsPanel';
 import { MapPanel, mapLayerModes } from '@/features/geospatial/MapPanel';
@@ -28,8 +29,13 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
   const [mapMode, setMapMode] = useState<MapLayerMode>('markers');
   const [fullscreen, setFullscreen] = useState<WidgetId | null>(null);
   const [chartDataOrigin, setChartDataOrigin] = useState<ChartKind | null>(null);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const comparison = useStore(workbenchStore, (state) => state.comparison);
+  const comparisonStatus = useStore(workbenchStore, (state) => state.comparisonStatus);
+  const comparisonError = useStore(workbenchStore, (state) => state.comparisonError);
   const trendDataButton = useRef<HTMLButtonElement>(null);
   const categoriesDataButton = useRef<HTMLButtonElement>(null);
+  const comparisonButton = useRef<HTMLButtonElement>(null);
   const panels = useRef<HTMLDivElement>(null);
   const restoreView = useRef<{ scroll: number; widget: WidgetId } | null>(null);
   const applied = snapshot?.filter ?? requested;
@@ -127,6 +133,8 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
         error={formError}
         pending={pending}
         status={statusNote}
+        onOpenComparison={() => setComparisonOpen(true)}
+        compareButtonRef={comparisonButton}
       />
       {!fullscreen && error && (
         <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 border-l-2 border-border-selected bg-surface-subtle px-3 py-2 text-[13px]">
@@ -207,6 +215,19 @@ export function WorkspaceBody({ dataset }: { dataset: DatasetInfo }) {
           snapshot={snapshot}
           returnFocus={chartDataOrigin === 'trend' ? trendDataButton : categoriesDataButton}
           close={() => setChartDataOrigin(null)}
+        />
+      )}
+      {comparisonOpen && (
+        <ComparisonDialog
+          key={dataset.datasetRevision}
+          dataset={dataset}
+          appliedFilter={applied}
+          comparison={comparison}
+          status={comparisonStatus}
+          error={comparisonError}
+          returnFocus={comparisonButton}
+          onClose={() => { setComparisonOpen(false); actions.clearComparison(); }}
+          onCompare={(primary, secondary) => workbenchStore.getState().compare(primary, secondary)}
         />
       )}
     </>

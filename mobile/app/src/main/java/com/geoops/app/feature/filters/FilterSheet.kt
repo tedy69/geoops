@@ -286,7 +286,7 @@ private fun DateRangeSection(
 }
 
 @Composable
-private fun DateField(
+internal fun DateField(
     label: String,
     value: String,
     onClick: () -> Unit,
@@ -334,7 +334,7 @@ private fun DateField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceField(
+internal fun ChoiceField(
     label: String,
     value: String,
     options: List<Pair<String, String>>,
@@ -388,7 +388,7 @@ private fun ChoiceField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GeoDatePickerDialog(
+internal fun GeoDatePickerDialog(
     initialDate: LocalDate?,
     onDismiss: () -> Unit,
     onSelect: (LocalDate) -> Unit,

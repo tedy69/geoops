@@ -1,8 +1,8 @@
 import { createStore } from 'zustand/vanilla';
 import {
-  createDesktopService, DesktopError, type ActivityPage, type ChartKind, type DatasetInfo, type DesktopService,
-  type Filter, type NodeDetail, type Preview, type RecordDetail, type Scope, type Selection, type TableOptions,
-  type Workspace,
+  createDesktopService, DesktopError, type ActivityPage, type ChartKind, type ComparisonResponse, type DatasetInfo,
+  type DesktopService, type Filter, type NodeDetail, type Preview, type RecordDetail, type Scope, type Selection,
+  type TableOptions, type Workspace,
 } from '../services/desktop';
 import { formatCount } from '../shared/lib/format';
 
@@ -32,6 +32,9 @@ type Workbench = {
   preview: Preview | null;
   fileAction: FileAction | null;
   notice: Notice | null;
+  comparison: ComparisonResponse | null;
+  comparisonStatus: Status;
+  comparisonError: string | null;
   initialize(): Promise<void>;
   retryWorkspace(): Promise<void>;
   applyFilter(filter: Filter): Promise<void>;
@@ -44,6 +47,8 @@ type Workbench = {
   restoreDemo(): Promise<void>;
   exportCsv(): Promise<void>;
   exportPng(chart: ChartKind, bytes: Uint8Array): Promise<void>;
+  compare(primary: Filter, secondary: Filter): Promise<void>;
+  clearComparison(): void;
   dismissNotice(): void;
   showFileError(message: string): void;
 };
@@ -63,6 +68,7 @@ export function createWorkbenchStore(service: DesktopService) {
   let workspaceRequest = 0;
   let pageRequest = 0;
   let detailRequest = 0;
+  let comparisonRequest = 0;
   let reloadDataset = false;
 
   return createStore<Workbench>((set, get) => {
@@ -99,10 +105,12 @@ export function createWorkbenchStore(service: DesktopService) {
     }
 
     async function activate(dataset: DatasetInfo) {
+      comparisonRequest += 1;
       set({
         dataset, snapshot: null, preview: null, selection: null, detail: null, detailStatus: 'idle', detailError: null,
         nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null,
         table: null, tableOptions: defaultTable, tableStatus: 'idle', tableError: null,
+        comparison: null, comparisonStatus: 'idle', comparisonError: null,
       });
       await loadWorkspace(dataset, clearFilter);
     }
@@ -122,6 +130,7 @@ export function createWorkbenchStore(service: DesktopService) {
       table: null, tableOptions: defaultTable, tableStatus: 'idle', tableError: null,
       selection: null, detail: null, detailStatus: 'idle', detailError: null,
       nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null, preview: null, fileAction: null, notice: null,
+      comparison: null, comparisonStatus: 'idle', comparisonError: null,
 
       async initialize() {
         if (get().workspaceStatus === 'loading') return;
@@ -257,6 +266,31 @@ export function createWorkbenchStore(service: DesktopService) {
           const result = await service.exportPng(snapshotScope(snapshot), chart, bytes);
           notice(result.status === 'cancelled' ? 'PNG save cancelled.' : 'Chart saved as PNG.');
         });
+      },
+
+      async compare(primary, secondary) {
+        const { dataset } = get();
+        if (!dataset) return;
+        const request = ++comparisonRequest;
+        const requestId = `compare-${request}`;
+        set({ comparisonStatus: 'loading', comparisonError: null });
+        try {
+          const response = await service.compare(dataset.datasetRevision, requestId, primary, secondary);
+          if (request !== comparisonRequest) return;
+          if (response.datasetRevision !== dataset.datasetRevision || response.requestId !== requestId) {
+            throw new DesktopError('scope', 'GeoOps received an older comparison. Try again.');
+          }
+          set({ comparison: response, comparisonStatus: 'ready', comparisonError: null });
+        } catch (error) {
+          if (request === comparisonRequest) {
+            set({ comparisonStatus: 'error', comparisonError: message(error) });
+          }
+        }
+      },
+
+      clearComparison() {
+        comparisonRequest += 1;
+        set({ comparison: null, comparisonStatus: 'idle', comparisonError: null });
       },
 
       dismissNotice: () => set({ notice: null }),

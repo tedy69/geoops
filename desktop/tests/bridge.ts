@@ -148,7 +148,35 @@ export async function mockDesktop(page: Page, failBoot = false, dataset: 'demo' 
           }
           return info();
         }
+        const comparisonSide = (filter: Filter) => {
+          const rows = matching(filter);
+          const activeAssets = new Set(rows.map(({ assetId }) => assetId));
+          const assets = data.assets.filter(({ id }) => activeAssets.has(id));
+          const graph = graphFor(rows);
+          const regions = group(rows.map(({ regionCode }) => regionCode));
+          const unitTotals = new Map<string, number>();
+          for (const row of rows) unitTotals.set(row.unit, (unitTotals.get(row.unit) ?? 0) + row.value);
+          return {
+            summary: {
+              activityCount: rows.length, activeAssetCount: assets.length, regionCount: regions.length,
+              relationshipCount: graph.edges.length, comparison: null,
+            },
+            trend: group(rows.map(({ timestamp }) => localDay(timestamp))).map(({ key, count }) => ({ date: key, count })),
+            categories: group(rows.map(({ category }) => category)),
+            regions,
+            valueTotals: [...unitTotals].sort(([left], [right]) => left.localeCompare(right)).map(([unit, total]) => ({ unit, total })),
+          };
+        };
         const scope = args.scope as Scope | undefined;
+        if (command === 'compare_workspaces') {
+          if (args.datasetRevision !== revision) throw { code: 'stale_revision', message: 'The active dataset changed. Retry the comparison.' };
+          return {
+            datasetRevision: args.datasetRevision,
+            requestId: args.requestId,
+            primary: comparisonSide(args.primary as Filter),
+            secondary: comparisonSide(args.secondary as Filter),
+          };
+        }
         if (command === 'query_workspace' && scope) {
           const rows = matching(scope.filter);
           const activeAssets = new Set(rows.map(({ assetId }) => assetId));

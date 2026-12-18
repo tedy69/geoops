@@ -1,12 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { z } from 'zod';
 import {
-  schemas, type ChartKind, type Endpoint, type Preview, type Scope, type Selection, type TableOptions,
+  schemas, type ChartKind, type Endpoint, type Filter, type Preview, type Scope, type Selection, type TableOptions,
 } from '../entities/contracts';
 
 export type {
-  Activity, ActivityPage, ChartKind, DatasetInfo, DatasetSummary, Endpoint, Filter, GraphNode,
-  NodeDetail, Preview, RecordDetail, Scope, Selection, Sort, SortColumn, TableOptions, Workspace,
+  Activity, ActivityPage, ChartKind, ComparisonResponse, ComparisonSide, DatasetInfo, DatasetSummary, Endpoint,
+  Filter, GraphNode, NodeDetail, Preview, RecordDetail, Scope, Selection, Sort, SortColumn, TableOptions, Workspace,
 } from '../entities/contracts';
 
 export class DesktopError extends Error {
@@ -37,6 +37,8 @@ export function createDesktopService(call: Invoke = invoke) {
     datasetInfo: () => read('dataset_info', schemas.datasetInfo),
     loadDefault: (expectedRevision: number) => read('load_default_dataset', schemas.datasetInfo, { expectedRevision }),
     workspace: (scope: Scope) => read('query_workspace', schemas.workspace, { scope }),
+    compare: (datasetRevision: number, requestId: string, primary: Filter, secondary: Filter) =>
+      read('compare_workspaces', schemas.comparisonResponse, { datasetRevision, requestId, primary, secondary }),
     page: (scope: Scope, options: TableOptions) => read('query_activity_page', schemas.scopedPage, { scope, options }),
     detail: (scope: Scope, selection: Selection) => read('get_record_detail', schemas.scopedDetail, { scope, selection }),
     nodeDetail: (scope: Scope, node: Endpoint) => read('get_node_detail', schemas.scopedNodeDetail, { scope, node }),

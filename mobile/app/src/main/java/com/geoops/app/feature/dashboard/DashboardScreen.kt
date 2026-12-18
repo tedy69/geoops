@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,6 +78,7 @@ fun DashboardScreen(
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenComparison: () -> Unit,
 ) {
     val dataset = state.dataset
     val subtitle = dataset?.let {
@@ -89,6 +91,12 @@ fun DashboardScreen(
             subtitle = subtitle,
             modifier = Modifier.statusBarsPadding(),
             actions = {
+                GeoIconButton(
+                    icon = Icons.Outlined.CompareArrows,
+                    contentDescription = stringResource(R.string.compare_open),
+                    onClick = onOpenComparison,
+                    enabled = dataset != null,
+                )
                 GeoIconButton(
                     icon = Icons.Outlined.Settings,
                     contentDescription = stringResource(R.string.open_settings),

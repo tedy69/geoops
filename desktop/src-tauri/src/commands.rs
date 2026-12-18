@@ -1,17 +1,19 @@
+use std::sync::Arc;
+
 use tauri::{Runtime, State, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::{
-    application,
-    domain::Endpoint,
+    application::{self, QueryFilter},
+    domain::{valid_id, Endpoint},
     dto::{
-        ActivityPage, ChartExportResult, ChartKind, DatasetInfo, ExportOptions, ExportResult,
-        ImportResult, NodeDetail, RecordDetail, Scope, Scoped, Selection, TableOptions,
-        WorkspaceSnapshot,
+        ActivityPage, ChartExportResult, ChartKind, ComparisonResponse, ComparisonSide,
+        DatasetInfo, ExportOptions, ExportResult, Filter, ImportResult, NodeDetail, RecordDetail,
+        Scope, Scoped, Selection, TableOptions, WorkspaceSnapshot,
     },
     error::{Error, Result},
     infrastructure,
-    state::AppState,
+    state::{AppState, Query},
 };
 
 async fn work<T: Send + 'static>(
@@ -81,6 +83,52 @@ pub(crate) async fn query_workspace(
         let snapshot = application::workspace(&query, &state.regions);
         state.ensure_current(&query)?;
         Ok(snapshot)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn compare_workspaces(
+    dataset_revision: u64,
+    request_id: String,
+    primary: Filter,
+    secondary: Filter,
+    state: State<'_, AppState>,
+) -> Result<ComparisonResponse> {
+    if !valid_id(&request_id) {
+        return Err(Error::Input(
+            "Use a valid request ID for the comparison query.",
+        ));
+    }
+    let state = state.inner().clone();
+    work(move || {
+        let dataset = state.dataset_at(dataset_revision)?;
+        let primary_query = Query {
+            scope: Scope {
+                dataset_revision,
+                query_id: format!("{request_id}-primary"),
+                filter: primary.clone(),
+            },
+            dataset: Arc::clone(&dataset),
+            filter: QueryFilter::new(&primary, &state.regions)?,
+        };
+        let secondary_query = Query {
+            scope: Scope {
+                dataset_revision,
+                query_id: format!("{request_id}-secondary"),
+                filter: secondary.clone(),
+            },
+            dataset,
+            filter: QueryFilter::new(&secondary, &state.regions)?,
+        };
+        let primary_snapshot = application::workspace(&primary_query, &state.regions);
+        let secondary_snapshot = application::workspace(&secondary_query, &state.regions);
+        Ok(ComparisonResponse {
+            dataset_revision,
+            request_id,
+            primary: ComparisonSide::from(primary_snapshot),
+            secondary: ComparisonSide::from(secondary_snapshot),
+        })
     })
     .await
 }

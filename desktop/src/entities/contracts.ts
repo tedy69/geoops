@@ -65,6 +65,19 @@ const scopedNodeDetail = z.object({
   scope,
   result: z.object({ node: graphNode, neighbors: z.array(graphNode), componentSize: count }),
 })
+const comparisonSide = z.object({
+  summary: workspace.shape.summary,
+  trend: workspace.shape.trend,
+  categories: workspace.shape.categories,
+  regions: workspace.shape.regions,
+  valueTotals: workspace.shape.valueTotals.default([]),
+})
+const comparisonResponse = z.object({
+  datasetRevision: count,
+  requestId: z.string(),
+  primary: comparisonSide,
+  secondary: comparisonSide,
+})
 const cancelled = z.object({ status: z.literal('cancelled') })
 const importResult = z.discriminatedUnion('status', [
   cancelled,
@@ -80,7 +93,7 @@ const pngExport = z.discriminatedUnion('status', [
 ])
 
 export const schemas = {
-  datasetInfo, workspace, scopedPage, scopedDetail, scopedNodeDetail, importResult, csvExport, pngExport,
+  datasetInfo, workspace, comparisonResponse, scopedPage, scopedDetail, scopedNodeDetail, importResult, csvExport, pngExport,
 }
 
 export type DatasetInfo = z.infer<typeof datasetInfo>
@@ -88,6 +101,8 @@ export type DatasetSummary = z.infer<typeof datasetSummary>
 export type Filter = z.infer<typeof filter>
 export type Scope = z.infer<typeof scope>
 export type Workspace = z.infer<typeof workspace>
+export type ComparisonSide = z.infer<typeof comparisonSide>
+export type ComparisonResponse = z.infer<typeof comparisonResponse>
 export type Activity = z.infer<typeof activity>
 export type ActivityPage = z.infer<typeof activityPage>
 export type RecordDetail = z.infer<typeof detail>

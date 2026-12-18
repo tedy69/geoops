@@ -59,6 +59,8 @@ import com.geoops.app.core.designsystem.theme.GeoRadius
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.Selection
 import com.geoops.app.domain.model.ThemeMode
+import com.geoops.app.feature.comparison.ComparisonSheet
+import com.geoops.app.feature.comparison.ComparisonViewModel
 import com.geoops.app.feature.dashboard.DashboardScreen
 import com.geoops.app.feature.data.DataScreen
 import com.geoops.app.feature.detail.DetailScreen
@@ -99,6 +101,9 @@ fun GeoOpsApp(
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in topLevelRoutes
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    var comparisonOpen by rememberSaveable { mutableStateOf(false) }
+    val comparisonViewModel: ComparisonViewModel = hiltViewModel()
+    val comparisonState by comparisonViewModel.state.collectAsStateWithLifecycle()
 
     val navigateTop: (String) -> Unit = { target ->
         navController.navigate(target) {
@@ -126,6 +131,7 @@ fun GeoOpsApp(
                         onClearFilters = viewModel::clearFilters,
                         onRetry = viewModel::retryWorkspace,
                         onOpenSettings = { navController.navigate(GeoRoutes.Settings) },
+                        onOpenComparison = { comparisonOpen = true },
                     )
                 }
                 composable(GeoRoutes.Map) {
@@ -204,6 +210,18 @@ fun GeoOpsApp(
             onApply = { filter ->
                 viewModel.applyFilter(filter)
                 filtersOpen = false
+            },
+        )
+    }
+    if (comparisonOpen && dataset != null) {
+        ComparisonSheet(
+            dataset = dataset,
+            appliedFilter = state.filter,
+            state = comparisonState,
+            onCompare = comparisonViewModel::compare,
+            onDismiss = {
+                comparisonOpen = false
+                comparisonViewModel.clear()
             },
         )
     }
