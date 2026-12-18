@@ -15,6 +15,8 @@ import com.geoops.app.data.local.seed.DatasetSource
 import com.geoops.app.data.repository.GeoOpsRepositoryImpl
 import com.geoops.app.domain.model.ActivityStatus
 import com.geoops.app.domain.analytics.AnalyticsEngine
+import com.geoops.app.domain.model.ComparisonEngine
+import com.geoops.app.domain.model.TimelineEngine
 import com.geoops.app.domain.graph.GraphInsets
 import com.geoops.app.domain.graph.GraphLayout
 import com.geoops.app.domain.graph.GraphPoint
@@ -344,11 +346,30 @@ class RepositoryRoomTest {
             assertNotNull(hit)
             listOf(searchMs, hitMs)
         }
+        val timelineRange = TimelineEngine.range(Filter.All, info)!!
+        val timelineSamples = (1..15).map { attempt ->
+            val index = (attempt * 5) % (timelineRange.maxStep + 1)
+            val started = SystemClock.elapsedRealtimeNanos()
+            val snapshot = repository.loadWorkspace(TimelineEngine.windowFilter(Filter.All, timelineRange, index)).getOrThrow()
+            val elapsed = elapsedMillis(started)
+            assertTrue(snapshot.markers.size <= 12_000)
+            elapsed
+        }
+        val comparisonPrimary = repository.loadWorkspace(Filter.All).getOrThrow()
+        val comparisonSample = repository.loadWorkspace(scoped).getOrThrow()
+        val comparisonSamples = (1..15).map {
+            val started = SystemClock.elapsedRealtimeNanos()
+            val compared = ComparisonEngine.compare(comparisonPrimary, comparisonSample)
+            val elapsed = elapsedMillis(started)
+            assertEquals(12_000, compared.metrics.first().primary)
+            elapsed
+        }
         val memory = Debug.MemoryInfo().also(Debug::getMemoryInfo)
         Log.i("GeoOpsPerf", "seedMs=$seedMs coldMs=$coldMs pssKiB=${memory.totalPss} layoutMs=${listOf(layoutMs) + layouts}")
         Log.i("GeoOpsPerf", "samplesMs [full, scoped, node detail]=$samples")
         Log.i("GeoOpsPerf", "tableMs [default, search, sort-asset, page-10]=$tableSamples")
         Log.i("GeoOpsPerf", "lookupMs [node search, hit test]=$lookupSamples")
+        Log.i("GeoOpsPerf", "p1 timelineMs=$timelineSamples comparisonComputeMs=$comparisonSamples")
     }
 
     private suspend fun loadTestDataset(path: String): DatasetRecords {

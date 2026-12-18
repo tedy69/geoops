@@ -735,6 +735,44 @@ fn benchmark_workspace_and_serialization() {
             timings.join(" "),
             node_elapsed.as_micros()
         );
+        let window_start = 1 + (attempt % 20);
+        let window_end = window_start + 7;
+        let window_filter = Filter {
+            start_inclusive: Some(format!("2025-08-{window_start:02}")),
+            end_exclusive: Some(format!("2025-08-{window_end:02}")),
+            ..Default::default()
+        };
+        let window_started = std::time::Instant::now();
+        let window_query = state
+            .begin_query(scope(&format!("timeline-{attempt}"), window_filter))
+            .unwrap();
+        let window_snapshot = application::workspace(&window_query, &state.regions);
+        assert!(window_snapshot.summary.activity_count <= 12_000);
+        let window_elapsed = window_started.elapsed();
+
+        let mut first = window("2025-07-01", "2025-09-01");
+        first.categories = vec!["inspection".to_owned()];
+        first.region_codes = vec!["ID-JK".to_owned()];
+        let mut second = window("2025-09-01", "2025-10-01");
+        second.categories = vec!["inspection".to_owned()];
+        second.region_codes = vec!["ID-JK".to_owned()];
+        let comparison_started = std::time::Instant::now();
+        let primary_query = state
+            .begin_query(scope(&format!("compare-a-{attempt}"), first))
+            .unwrap();
+        let primary_snapshot = application::workspace(&primary_query, &state.regions);
+        let secondary_query = state
+            .begin_query(scope(&format!("compare-b-{attempt}"), second))
+            .unwrap();
+        let secondary_snapshot = application::workspace(&secondary_query, &state.regions);
+        assert!(primary_snapshot.summary.activity_count > 0);
+        assert!(secondary_snapshot.summary.activity_count > 0);
+        let comparison_elapsed = comparison_started.elapsed();
+        println!(
+            "{attempt} timeline={}us comparison={}us",
+            window_elapsed.as_micros(),
+            comparison_elapsed.as_micros()
+        );
     }
 }
 
