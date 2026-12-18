@@ -18,7 +18,7 @@
       "minHeight": 420
     }],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
+      "csp": "default-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
     }
   },
   "bundle": {

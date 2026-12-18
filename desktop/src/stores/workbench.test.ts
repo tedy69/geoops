@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createDesktopService, type Activity, type DatasetInfo, type Scope, type Workspace } from '../services/desktop';
-import { formFilter } from '../features/workbench/ScopeBar';
-import { pngBytes } from '../shared/format';
+import { formFilter } from '../features/filters/scope';
+import { pngBytes } from '../shared/lib/format';
 import { clearFilter, createWorkbenchStore, defaultTable } from './workbench';
 
 const info: DatasetInfo = {
@@ -40,8 +40,9 @@ function setup() {
   const page = vi.fn(native.page).mockImplementation(async (scope, opts) => ({
     scope, result: { ...snapshot(scope).activityPage, page: opts.page },
   }));
+  const nodeDetail = vi.fn(native.nodeDetail);
   const service = {
-    ...native, datasetInfo: vi.fn(native.datasetInfo).mockResolvedValue(info), workspace, page,
+    ...native, datasetInfo: vi.fn(native.datasetInfo).mockResolvedValue(info), workspace, page, nodeDetail,
   };
   return { service, store: createWorkbenchStore(service) };
 }
@@ -113,6 +114,53 @@ describe('desktop workbench', () => {
     await store.getState().applyFilter({ ...clearFilter, categories: ['inventory-check'] });
     expect(store.getState().selection).toBeNull();
     expect(store.getState().detail).toBeNull();
+  });
+
+  it('loads node degree and neighbors with selection and rejects a superseded node detail response', async () => {
+    const { store, service } = setup();
+    await store.getState().initialize();
+    const node = {
+      id: 'asset:A-1', entity: { type: 'asset' as const, id: 'A-1' }, label: 'Power cabinet', degree: 1,
+      degreeCentrality: 0, position: { x: 1, y: 0 },
+    };
+    const neighbor = {
+      id: 'facility:F-1', entity: { type: 'facility' as const, id: 'F-1' }, label: 'Jakarta service hub',
+      degree: 1, degreeCentrality: 0, position: { x: 0, y: 1 },
+    };
+    service.detail = vi.fn(service.detail).mockImplementation(async (scope, selection) => ({
+      scope, result: selection.type === 'asset'
+        ? {
+          type: 'asset',
+          asset: { id: 'A-1', name: 'Power cabinet', facilityId: 'F-1', regionCode: 'ID-JK', coordinates: item.coordinates },
+          facility: { id: 'F-1', name: 'Jakarta service hub', regionCode: 'ID-JK', coordinates: item.coordinates },
+        }
+        : { type: 'facility', facility: { id: 'F-1', name: 'Jakarta service hub', regionCode: 'ID-JK', coordinates: item.coordinates } },
+    }));
+    const pending = delayed<Awaited<ReturnType<typeof service.nodeDetail>>>();
+    const latest = delayed<Awaited<ReturnType<typeof service.nodeDetail>>>();
+    service.nodeDetail
+      .mockImplementationOnce(() => pending.promise)
+      .mockImplementationOnce(() => latest.promise);
+    const older = store.getState().select({ type: 'asset', id: 'A-1' });
+    await vi.waitFor(() => expect(service.nodeDetail).toHaveBeenCalledTimes(1));
+    const current = store.getState().select({ type: 'facility', id: 'F-1' });
+    await vi.waitFor(() => expect(service.nodeDetail).toHaveBeenCalledTimes(2));
+    const [scope, endpoint] = service.nodeDetail.mock.calls[0];
+    expect(endpoint).toEqual({ type: 'asset', id: 'A-1' });
+    const currentScope = service.nodeDetail.mock.calls[1][0];
+    latest.resolve({
+      scope: currentScope,
+      result: { node: { ...neighbor, id: 'facility:F-1', degree: 2 }, neighbors: [node], componentSize: 2 },
+    });
+    pending.resolve({ scope, result: { node, neighbors: [neighbor], componentSize: 2 } });
+    await Promise.all([older, current]);
+    expect(store.getState().selection).toEqual({ type: 'facility', id: 'F-1' });
+    expect(store.getState().nodeDetail?.node.id).toBe('facility:F-1');
+    expect(store.getState().nodeDetail?.neighbors[0].id).toBe('asset:A-1');
+    expect(store.getState().nodeDetailStatus).toBe('ready');
+    store.getState().closeSelection();
+    expect(store.getState().nodeDetail).toBeNull();
+    expect(store.getState().nodeDetailStatus).toBe('idle');
   });
 
   it('turns the inclusive date field into the next Jakarta calendar boundary', () => {

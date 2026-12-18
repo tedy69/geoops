@@ -20,6 +20,16 @@ export function shiftCalendarDay(value: string, amount: number): string {
   return next.toISOString().slice(0, 10);
 }
 
+export function calendarDate(value: string) {
+  return new Date(`${value}T12:00:00Z`);
+}
+
+export function toCalendarValue(value: Date) {
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${value.getFullYear()}-${month}-${day}`;
+}
+
 export function labelSlug(value: string) {
   const text = value.replaceAll('-', ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);

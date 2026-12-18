@@ -1,15 +1,16 @@
 import { createStore } from 'zustand/vanilla';
 import {
   createDesktopService, DesktopError, type ActivityPage, type ChartKind, type DatasetInfo, type DesktopService,
-  type Filter, type Preview, type RecordDetail, type Scope, type Selection, type TableOptions, type Workspace,
+  type Filter, type NodeDetail, type Preview, type RecordDetail, type Scope, type Selection, type TableOptions,
+  type Workspace,
 } from '../services/desktop';
-import { formatCount } from '../shared/format';
+import { formatCount } from '../shared/lib/format';
 
 export const clearFilter: Filter = { startInclusive: null, endExclusive: null, categories: [], regionCodes: [] };
 export const defaultTable: TableOptions = { page: 0, pageSize: 25, search: '', sort: { column: 'timestamp', direction: 'desc' } };
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 type FileAction = 'preview' | 'commit' | 'discard' | 'csv' | 'png' | 'restore';
-type Notice = { kind: 'error' | 'info'; message: string };
+export type Notice = { kind: 'error' | 'info'; message: string };
 
 type Workbench = {
   dataset: DatasetInfo | null;
@@ -25,6 +26,9 @@ type Workbench = {
   detail: RecordDetail | null;
   detailStatus: Status;
   detailError: string | null;
+  nodeDetail: NodeDetail['result'] | null;
+  nodeDetailStatus: Status;
+  nodeDetailError: string | null;
   preview: Preview | null;
   fileAction: FileAction | null;
   notice: Notice | null;
@@ -82,9 +86,10 @@ export function createWorkbenchStore(service: DesktopService) {
           tableStatus: standardPage(options) ? 'ready' : 'loading', tableError: null,
           selection: retained, detail: retained ? detail : null,
           detailStatus: retained && detail ? 'ready' : 'idle', detailError: null,
+          nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null,
         });
         if (!standardPage(options)) void get().requestTable(options);
-        if (retained && !detail) void get().select(retained);
+        if (retained) void get().select(retained);
       } catch (error) {
         if (request === workspaceRequest) {
           reloadDataset = error instanceof DesktopError && error.code === 'stale_revision';
@@ -96,6 +101,7 @@ export function createWorkbenchStore(service: DesktopService) {
     async function activate(dataset: DatasetInfo) {
       set({
         dataset, snapshot: null, preview: null, selection: null, detail: null, detailStatus: 'idle', detailError: null,
+        nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null,
         table: null, tableOptions: defaultTable, tableStatus: 'idle', tableError: null,
       });
       await loadWorkspace(dataset, clearFilter);
@@ -114,7 +120,8 @@ export function createWorkbenchStore(service: DesktopService) {
     return {
       dataset: null, snapshot: null, requestedFilter: clearFilter, workspaceStatus: 'idle', workspaceError: null,
       table: null, tableOptions: defaultTable, tableStatus: 'idle', tableError: null,
-      selection: null, detail: null, detailStatus: 'idle', detailError: null, preview: null, fileAction: null, notice: null,
+      selection: null, detail: null, detailStatus: 'idle', detailError: null,
+      nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null, preview: null, fileAction: null, notice: null,
 
       async initialize() {
         if (get().workspaceStatus === 'loading') return;
@@ -160,7 +167,11 @@ export function createWorkbenchStore(service: DesktopService) {
         if (!snapshot || workspaceStatus !== 'ready') return;
         const request = ++detailRequest;
         const scope = snapshotScope(snapshot);
-        set({ selection, detail: null, detailStatus: 'loading', detailError: null });
+        const hasNode = selection.type !== 'activity';
+        set({
+          selection, detail: null, detailStatus: 'loading', detailError: null,
+          nodeDetail: null, nodeDetailStatus: hasNode ? 'loading' : 'idle', nodeDetailError: null,
+        });
         try {
           const response = await service.detail(scope, selection);
           if (request !== detailRequest) return;
@@ -169,11 +180,23 @@ export function createWorkbenchStore(service: DesktopService) {
         } catch (error) {
           if (request === detailRequest) set({ detailStatus: 'error', detailError: message(error) });
         }
+        if (selection.type === 'activity') return;
+        try {
+          const response = await service.nodeDetail(scope, { type: selection.type, id: selection.id });
+          if (request !== detailRequest) return;
+          if (!sameScope(response.scope, scope)) throw new DesktopError('scope', 'GeoOps received older network details. Try again.');
+          set({ nodeDetail: response.result, nodeDetailStatus: 'ready' });
+        } catch (error) {
+          if (request === detailRequest) set({ nodeDetailStatus: 'error', nodeDetailError: message(error) });
+        }
       },
 
       closeSelection() {
         ++detailRequest;
-        set({ selection: null, detail: null, detailStatus: 'idle', detailError: null });
+        set({
+          selection: null, detail: null, detailStatus: 'idle', detailError: null,
+          nodeDetail: null, nodeDetailStatus: 'idle', nodeDetailError: null,
+        });
       },
 
       async previewImport() {
