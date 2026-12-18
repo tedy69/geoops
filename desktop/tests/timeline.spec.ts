@@ -79,7 +79,13 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
 
   await slider.focus();
   await slider.press('End');
-  await expect.poll(sliderValue).toBe(Number(await slider.getAttribute('max')));
+  const lastStep = Number(await slider.getAttribute('max'));
+  await expect.poll(sliderValue).toBe(lastStep);
+  await slider.press('ArrowLeft');
+  await expect.poll(sliderValue).toBe(lastStep - 1);
+  await bar.getByRole('button', { name: 'Play timeline' }).click();
+  await expect.poll(sliderValue).toBe(lastStep);
+  await expect(bar.getByRole('button', { name: 'Play timeline' })).toBeVisible();
   const lastWindowLabel = await bar.locator('.timeline-panel-range').textContent();
   await bar.getByRole('button', { name: '0.5× speed' }).click();
   await bar.getByRole('button', { name: 'Play timeline' }).click();
@@ -91,14 +97,14 @@ test('desktop timeline plays, pauses, scrubs, resets, changes speed and restores
   await bar.getByRole('button', { name: 'Close timeline playback' }).click();
   await expect(bar).toBeHidden();
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
+  await expect(page.getByRole('combobox', { name: 'Category' })).toBeEnabled();
+  await expect(page.getByRole('combobox', { name: 'Region' })).toBeEnabled();
 });
 
 test('desktop timeline panel reflows without horizontal overflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1024, height: 768 });
   await mockDesktop(page);
-  await expect(page.getByRole('combobox', { name: 'Category' })).toBeEnabled();
-  await expect(page.getByRole('combobox', { name: 'Region' })).toBeEnabled();
   await page.goto('/');
   await expect(page.getByRole('definition').first()).toHaveText('2,000');
   await page.getByRole('button', { name: 'Timeline', exact: true }).click();
@@ -109,7 +115,10 @@ test('desktop timeline panel reflows without horizontal overflow', async ({ page
   expect(bounds).not.toBeNull();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(1024);
-  await page.setViewportSize({ width: 480, height: 820 });
+  await page.setViewportSize({ width: 480, height: 420 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  await expect(bar).toBeVisible();
+  await bar.scrollIntoViewIfNeeded();
+  await expect(bar).toBeInViewport({ ratio: 0.99 });
+  await bar.getByRole('button', { name: '2× speed' }).click();
+  await expect(bar.getByRole('button', { name: '2× speed' })).toHaveAttribute('aria-pressed', 'true');
 });

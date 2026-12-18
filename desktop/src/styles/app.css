@@ -425,11 +425,9 @@
 
 .timeline-panel {
   display: grid;
-  gap: 4px;
-  padding: 8px 12px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-4);
-  background: var(--surface-subtle);
+  padding: 4px 12px;
+  border-block: 1px solid var(--divider);
+  background: var(--surface-panel);
 }
 
 .timeline-panel-header {
@@ -443,25 +441,15 @@
 .timeline-panel-heading {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   min-width: 0;
-}
-
-.timeline-panel-heading h2 {
-  flex: none;
-}
-
-.timeline-panel-heading span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .timeline-panel-playback {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px 12px;
   min-width: 0;
 }
@@ -473,36 +461,45 @@
   gap: 4px;
 }
 
-.timeline-panel-range {
+.timeline-playback-actions > :first-child {
+  min-width: 84px;
+}
+
+.timeline-panel-range,
+.timeline-panel-progress {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
   flex: none;
+  white-space: nowrap;
+}
+
+.timeline-panel-range {
+  margin-inline-end: 4px;
   color: var(--text-primary);
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .timeline-slider-field {
   display: grid;
   flex: 1 1 12rem;
-  gap: 2px;
   min-width: 10rem;
 }
 
 .timeline-panel-progress {
-  flex: none;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .timeline-panel-domain {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding-inline: 4px;
+  padding-inline: 6px;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 16px;
@@ -512,6 +509,7 @@
 
 .timeline-panel-note {
   flex: 1 1 auto;
+  align-self: center;
   min-width: 0;
   color: var(--text-secondary);
   font-size: 12px;
@@ -523,45 +521,30 @@
   flex: none;
   align-items: center;
   height: 32px;
-  border: 1px solid var(--border-control);
   border-radius: var(--radius-4);
-  background: var(--surface-panel);
+  background: var(--surface-subtle);
 }
 
 .timeline-speed-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  height: 30px;
+  min-width: 40px;
+  height: 32px;
   margin: 0;
   padding: 0 8px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-4);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.timeline-speed-button + .timeline-speed-button {
-  border-left: 1px solid var(--divider);
-}
-
-.timeline-speed-button:first-child {
-  border-radius: 3px 0 0 3px;
-}
-
-.timeline-speed-button:last-child {
-  border-radius: 0 3px 3px 0;
+  font-weight: 600;
 }
 
 .timeline-speed-button:hover {
-  background: var(--surface-hover);
+  background: var(--surface-panel);
 }
 
 .timeline-speed-button:active {
@@ -569,10 +552,17 @@
 }
 
 .timeline-speed-button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--border-selected);
+  position: relative;
   background: var(--surface-selected);
-  color: var(--text-primary);
-  font-weight: 600;
+}
+
+.timeline-speed-button[aria-pressed='true']::after {
+  position: absolute;
+  bottom: 4px;
+  width: 16px;
+  height: 2px;
+  border-bottom: 2px solid var(--icon-primary);
+  content: '';
 }
 
 .timeline-speed-button:focus-visible {
@@ -587,7 +577,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  height: 20px;
+  height: 32px;
 }
 
 .timeline-slider-track {
@@ -614,7 +604,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 20px;
+  height: 32px;
   margin: 0;
   padding: 0;
   background: transparent;
@@ -1146,16 +1136,6 @@
 
   .workbench-panels:not([data-fullscreen]) .analysis-row > * {
     min-height: 25rem;
-  }
-}
-
-@media (max-width: 56rem) {
-  .timeline-panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .timeline-panel-header {
-    justify-content: space-between;
   }
 }
 
