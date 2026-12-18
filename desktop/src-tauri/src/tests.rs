@@ -654,6 +654,91 @@ fn benchmark_fixture_produces_a_deterministic_bounded_snapshot() {
 }
 
 #[test]
+#[ignore = "run explicitly in release mode for timing samples"]
+fn benchmark_workspace_and_serialization() {
+    let seed_start = std::time::Instant::now();
+    let state = state(BENCHMARK);
+    println!("Seed time: {:?}", seed_start.elapsed());
+    let mut narrowed = window("2025-07-01", "2025-09-01");
+    narrowed.categories = vec!["inspection".to_owned()];
+    narrowed.region_codes = vec!["ID-JK".to_owned()];
+    for attempt in 0..=15 {
+        for (label, filter) in [("full", Filter::default()), ("scoped", narrowed.clone())] {
+            let started = std::time::Instant::now();
+            let query = state
+                .begin_query(scope(&format!("{label}-{attempt}"), filter))
+                .unwrap();
+            let snapshot = application::workspace(&query, &state.regions);
+            let workspace = started.elapsed();
+            let serialize_started = std::time::Instant::now();
+            let bytes = serde_json::to_vec(&snapshot).unwrap();
+            let serialization = serialize_started.elapsed();
+            println!(
+                "{attempt} {label} {workspace:?} + {serialization:?}, {} bytes; {}/{}/{}",
+                bytes.len(),
+                snapshot.markers.len(),
+                snapshot.graph.nodes.len(),
+                snapshot.graph.edges.len()
+            );
+        }
+    }
+    let query = state
+        .begin_query(scope("table-benchmark", Filter::default()))
+        .unwrap();
+    let table_options = [
+        ("default", TableOptions::default()),
+        (
+            "search",
+            TableOptions {
+                search: "backup unit".to_owned(),
+                ..Default::default()
+            },
+        ),
+        (
+            "sort-asset",
+            TableOptions {
+                sort: Sort {
+                    column: SortColumn::Asset,
+                    direction: SortDirection::Asc,
+                },
+                ..Default::default()
+            },
+        ),
+        (
+            "page-10",
+            TableOptions {
+                page: 10,
+                ..Default::default()
+            },
+        ),
+    ];
+    for attempt in 0..=15 {
+        let mut timings = Vec::new();
+        for (label, options) in &table_options {
+            let started = std::time::Instant::now();
+            let page = application::activity_page(&query, &state.regions, options).unwrap();
+            let elapsed = started.elapsed();
+            if *label == "search" {
+                assert!(page.total_count > 0 && page.total_count < 12_000);
+            } else {
+                assert_eq!(page.total_count, 12_000);
+            }
+            assert_eq!(page.items.len(), 25);
+            timings.push(format!("{label}={}us", elapsed.as_micros()));
+        }
+        let node_started = std::time::Instant::now();
+        let detail = application::node_detail(&query, &endpoint("A-1")).unwrap();
+        let node_elapsed = node_started.elapsed();
+        assert_eq!(detail.component_size, 1_284);
+        println!(
+            "{attempt} table {} node={}us",
+            timings.join(" "),
+            node_elapsed.as_micros()
+        );
+    }
+}
+
+#[test]
 fn chart_png_validation_and_publication_preserve_existing_output_on_failure() {
     let mut bytes = Vec::new();
     {
