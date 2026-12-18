@@ -1,6 +1,6 @@
 # Phase 07 P1 capture index
 
-All 28 images are from the final Phase 07 P1 run on macOS arm64 (WKWebView or Chrome stand-in IPC) and Android 16/API 36 emulator, 1080×2400 at 420 dpi unless marked compact. Android captures include the final dark `LocalContentColor` fix and compact playback progress layout; no Phase 08 work is included. Every image in this folder passes an 8-bit `R = G = B` pixel scan; no chromatic app pixels are present.
+All 28 images are from the final Phase 07 P1 run on macOS arm64 (WKWebView or Chrome stand-in IPC) and Android 16/API 36 emulator, 1080×2400 at 420 dpi unless marked compact. Dashboard, timeline and native benchmark captures were refreshed after the timeline playback refinement pass; see [../timeline-refinement/README.md](../timeline-refinement/README.md) for before/after evidence and design notes. No Phase 08 work is included. Every image in this folder passes an 8-bit `R = G = B` pixel scan; no chromatic app pixels are present.
 
 | Area | Evidence |
 | --- | --- |
