@@ -1,5 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
+import { useStore } from 'zustand';
 import { Widget } from '@/shared/components/layout/Widget';
+import { useThemeStore } from '@/stores/theme';
 import { useEChart } from '@/shared/hooks/useEChart';
 import type { ChartKind, Workspace } from '@/entities/contracts';
 import { exportChartPng } from '@/features/data-export/exportChartPng';
@@ -29,7 +31,8 @@ export function ChartWidget({
   onToggleFullscreen, onOpenData, dataButtonRef, save, onError,
 }: ChartWidgetProps) {
   const populated = !!snapshot && snapshot.summary.activityCount > 0;
-  const version = `${kind}:${snapshot?.queryId ?? 'none'}:${range}`;
+  const resolvedTheme = useStore(useThemeStore, (state) => state.resolved);
+  const version = `${kind}:${snapshot?.queryId ?? 'none'}:${range}:${resolvedTheme}`;
   const { hostRef, instanceRef, ready, failed } = useEChart({
     enabled: populated,
     version,

@@ -98,6 +98,14 @@
     <string name="settings_regional_section">Regional and time zone</string>
     <string name="settings_attribution_section">Attribution</string>
     <string name="settings_application_section">Application</string>
+    <string name="settings_appearance_section">Appearance</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_system_desc">Match device appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_desc">Light monochrome surfaces</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_desc">Dark monochrome surfaces</string>
+    <string name="theme_selected">Selected</string>
     <string name="dataset_details">Dataset details</string>
     <string name="source">Source</string>
     <string name="provenance">Provenance</string>

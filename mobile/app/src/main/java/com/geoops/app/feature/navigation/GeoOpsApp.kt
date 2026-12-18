@@ -58,6 +58,7 @@ import com.geoops.app.core.designsystem.theme.GeoLight
 import com.geoops.app.core.designsystem.theme.GeoRadius
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.Selection
+import com.geoops.app.domain.model.ThemeMode
 import com.geoops.app.feature.dashboard.DashboardScreen
 import com.geoops.app.feature.data.DataScreen
 import com.geoops.app.feature.detail.DetailScreen
@@ -87,7 +88,10 @@ private val topLevelRoutes = setOf(
 )
 
 @Composable
-fun GeoOpsApp() {
+fun GeoOpsApp(
+    themeMode: ThemeMode = ThemeMode.System,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+) {
     val navController = rememberNavController()
     val viewModel: WorkspaceViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -160,6 +164,8 @@ fun GeoOpsApp() {
                 composable(GeoRoutes.Settings) {
                     SettingsScreen(
                         dataset = state.dataset,
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange,
                         onBack = { navController.popBackStack() },
                     )
                 }

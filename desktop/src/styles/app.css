@@ -469,8 +469,8 @@
   height: 20px;
   border: 1px solid var(--border-selected);
   border-radius: 50%;
-  background: var(--viz-support);
-  color: var(--action-on-primary);
+  background: var(--map-support);
+  color: var(--map-canvas);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -518,10 +518,10 @@
   min-width: 28px;
   height: 28px;
   padding: 0 6px;
-  border: 2px solid var(--surface-panel);
+  border: 2px solid var(--map-canvas);
   border-radius: 999px;
-  background: var(--viz-support);
-  color: var(--action-on-primary);
+  background: var(--map-support);
+  color: var(--map-canvas);
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -532,11 +532,11 @@
 }
 
 .map-cluster:hover {
-  background: var(--viz-ink);
+  background: var(--map-ink);
 }
 
 .map-cluster:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--map-ink);
   outline-offset: 2px;
 }
 
@@ -549,7 +549,7 @@
 .map-cluster-large {
   min-width: 40px;
   height: 40px;
-  background: var(--viz-ink);
+  background: var(--map-ink);
   font-size: 13px;
 }
 

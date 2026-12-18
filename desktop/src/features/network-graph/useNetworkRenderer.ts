@@ -1,6 +1,8 @@
 import type Graph from 'graphology';
 import { useEffect, useRef, useState } from 'react';
+import { useStore } from 'zustand';
 import type { Endpoint, Workspace } from '@/entities/contracts';
+import { useThemeStore } from '@/stores/theme';
 import type { createWorkbenchStore } from '@/stores/workbench';
 import { startForceLayout } from './forceLayout';
 import { applyNetworkViewport, facilityLayout, normalizePositions, resizeCamera, type Viewport } from './graphLayout';
@@ -27,8 +29,10 @@ export function useNetworkRenderer({ store, snapshot, selection, onNodeClick }: 
   const graphRef = useRef<Graph | null>(null);
   const positionsRef = useRef<Map<string, NodePosition>>(new Map());
   const viewportRef = useRef<Viewport | null>(null);
+  const resolvedTheme = useStore(useThemeStore, (state) => state.resolved);
   const colorsRef = useRef<NetworkColors | null>(null);
-  if (!colorsRef.current) colorsRef.current = networkColors();
+  colorsRef.current = networkColors();
+  const cameraRef = useRef<{ x: number; y: number; angle: number; ratio: number } | null>(null);
   const snapshotRef = useRef(snapshot);
   const selectionRef = useRef<EntitySelection>(null);
   const signatureRef = useRef('');
@@ -85,6 +89,7 @@ export function useNetworkRenderer({ store, snapshot, selection, onNodeClick }: 
       if (forceLayout) runLayout(initial);
       applyNetworkViewport(initial, positionsRef.current, viewport);
       const instance = createNetworkSigma(container, initial, colors);
+      if (cameraRef.current) instance.getCamera().setState(cameraRef.current);
       sigma = instance;
       sigmaRef.current = instance;
       signatureRef.current = graphSignature(snapshotRef.current);
@@ -124,6 +129,7 @@ export function useNetworkRenderer({ store, snapshot, selection, onNodeClick }: 
       cancelLayout.current?.();
       cancelLayout.current = null;
       observer?.disconnect();
+      if (sigma && sigmaRef.current === sigma) cameraRef.current = sigma.getCamera().getState();
       sigma?.kill();
       sigma = null;
       sigmaRef.current = null;
@@ -131,7 +137,7 @@ export function useNetworkRenderer({ store, snapshot, selection, onNodeClick }: 
       viewportRef.current = null;
       signatureRef.current = '';
     };
-  }, [retryKey, store]);
+  }, [retryKey, store, resolvedTheme]);
 
   useEffect(() => {
     const sigma = sigmaRef.current;

@@ -1,9 +1,13 @@
-import { Database, Download, FolderOpen } from 'lucide-react';
+import { Database, Download, FolderOpen, Monitor, Moon, Sun } from 'lucide-react';
 import type { RefObject } from 'react';
+import { useStore } from 'zustand';
 import type { DatasetInfo, Workspace } from '@/entities/contracts';
 import { formatCount } from '@/shared/lib/format';
 import { Button } from '@/shared/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
 import { Separator } from '@/shared/components/ui/separator';
+import { useThemeStore } from '@/stores/theme';
+import type { ThemeMode } from '@/shared/theme/theme';
 import appIcon from '../../../../../shared/branding/app-icon.png';
 
 type AppHeaderProps = {
@@ -22,6 +26,9 @@ export function AppHeader({
   dataset, snapshot, status, fileAction, datasetButtonRef, importButtonRef, onOpenDataset, onImport, onExportCsv,
 }: AppHeaderProps) {
   const busy = fileAction !== null || status === 'loading';
+  const themeMode = useStore(useThemeStore, (state) => state.mode);
+  const setThemeMode = useStore(useThemeStore, (state) => state.setMode);
+  const themeIcon = themeMode === 'dark' ? <Moon size={15} aria-hidden /> : themeMode === 'light' ? <Sun size={15} aria-hidden /> : <Monitor size={15} aria-hidden />;
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-divider bg-surface-panel px-6 py-2 max-[768px]:px-4 max-[576px]:px-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -31,6 +38,16 @@ export function AppHeader({
         <h1 className="text-[13px] leading-5 font-medium text-text-secondary">Operations workspace</h1>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <Select value={themeMode} onValueChange={(value) => setThemeMode(value as ThemeMode)}>
+          <SelectTrigger aria-label="Appearance" title="Appearance" className="h-8 w-[7.6rem] gap-1.5 px-2">
+            <span className="flex items-center gap-1.5 text-text-secondary">{themeIcon}<SelectValue /></span>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="system">System</SelectItem>
+            <SelectItem value="light">Light</SelectItem>
+            <SelectItem value="dark">Dark</SelectItem>
+          </SelectContent>
+        </Select>
         {dataset && (
           <Button
             ref={datasetButtonRef}

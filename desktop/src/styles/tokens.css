@@ -25,6 +25,8 @@
   --map-canvas: #FFFFFF;
   --map-land: #F2F2F2;
   --map-boundary: #404040;
+  --map-ink: #000000;
+  --map-support: #404040;
   --map-density-low: #D9D9D9;
   --map-density-high: #1A1A1A;
   --map-density-mid: #737373;
@@ -65,6 +67,8 @@
   --map-canvas: #FFFFFF;
   --map-land: #F2F2F2;
   --map-boundary: #404040;
+  --map-ink: #000000;
+  --map-support: #404040;
   --map-density-low: #D9D9D9;
   --map-density-high: #1A1A1A;
   --map-density-mid: #737373;

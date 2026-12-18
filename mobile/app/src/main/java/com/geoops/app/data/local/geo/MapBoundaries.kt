@@ -11,8 +11,8 @@ internal object MapPalette {
     val densityLow: String = GeoLight.MapDensityLow.toHex()
     val densityMid: String = GeoLight.MapDensityMid.toHex()
     val densityHigh: String = GeoLight.MapDensityHigh.toHex()
-    val ink: String = GeoLight.VizInk.toHex()
-    val support: String = GeoLight.VizSupport.toHex()
+    val ink: String = GeoLight.MapInk.toHex()
+    val support: String = GeoLight.MapSupport.toHex()
 
     fun rgba(hex: String, alpha: Float): String {
         val value = hex.trim().removePrefix("#")

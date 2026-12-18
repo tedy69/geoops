@@ -35,6 +35,8 @@
     "map.canvas": ["white", "white"],
     "map.land": ["gray.100", "gray.100"],
     "map.boundary": ["gray.700", "gray.700"],
+    "map.ink": ["black", "black"],
+    "map.support": ["gray.700", "gray.700"],
     "map.density.low": ["gray.200", "gray.200"],
     "map.density.high": ["gray.900", "gray.900"],
     "map.density.mid": ["gray.500", "gray.500"]

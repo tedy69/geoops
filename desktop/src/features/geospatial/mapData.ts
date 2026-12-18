@@ -52,8 +52,8 @@ export function mapColors(): MapColors {
     densityLow: token('--map-density-low'),
     densityMid: token('--map-density-mid'),
     densityHigh: token('--map-density-high'),
-    ink: token('--viz-ink'),
-    support: token('--viz-support'),
+    ink: token('--map-ink'),
+    support: token('--map-support'),
     panel: token('--surface-panel'),
     divider: token('--divider'),
   };

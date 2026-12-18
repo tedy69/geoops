@@ -1,9 +1,12 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useStore } from "zustand"
+import { useThemeStore } from "@/stores/theme"
 
 function Toaster({ ...props }: ToasterProps) {
+  const theme = useStore(useThemeStore, (state) => state.resolved)
   return (
     <Sonner
-      theme="light"
+      theme={theme}
       className="toaster group"
       style={
         {

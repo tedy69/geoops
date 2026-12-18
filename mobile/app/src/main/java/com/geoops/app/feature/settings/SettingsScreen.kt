@@ -7,25 +7,32 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.geoops.app.R
 import com.geoops.app.core.common.Formatters
 import com.geoops.app.core.designsystem.component.GeoDivider
@@ -35,9 +42,15 @@ import com.geoops.app.core.designsystem.theme.GeoIcons
 import com.geoops.app.core.designsystem.theme.GeoLight
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.DatasetInfo
+import com.geoops.app.domain.model.ThemeMode
 
 @Composable
-fun SettingsScreen(dataset: DatasetInfo?, onBack: () -> Unit) {
+fun SettingsScreen(
+    dataset: DatasetInfo?,
+    onBack: () -> Unit,
+    themeMode: ThemeMode = ThemeMode.System,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().background(GeoLight.SurfaceCanvas)) {
         GeoTopBar(
             title = stringResource(R.string.settings_title),
@@ -85,6 +98,58 @@ fun SettingsScreen(dataset: DatasetInfo?, onBack: () -> Unit) {
                             color = GeoLight.TextSecondary,
                             modifier = Modifier.weight(1f),
                         )
+                    }
+                }
+                SettingsSection(title = stringResource(R.string.settings_appearance_section)) {
+                    ThemeMode.entries.forEachIndexed { index, mode ->
+                        if (index > 0) GeoDivider()
+                        val label = stringResource(
+                            when (mode) {
+                                ThemeMode.System -> R.string.theme_system
+                                ThemeMode.Light -> R.string.theme_light
+                                ThemeMode.Dark -> R.string.theme_dark
+                            },
+                        )
+                        val description = when (mode) {
+                            ThemeMode.System -> stringResource(R.string.theme_system_desc)
+                            ThemeMode.Light -> stringResource(R.string.theme_light_desc)
+                            ThemeMode.Dark -> stringResource(R.string.theme_dark_desc)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(
+                                    selected = mode == themeMode,
+                                    role = Role.RadioButton,
+                                    onClick = { onThemeModeChange(mode) },
+                                )
+                                .semantics(mergeDescendants = true) {},
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(GeoSpace.S8),
+                        ) {
+                            RadioButton(
+                                selected = mode == themeMode,
+                                onClick = null,
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = GeoLight.IconPrimary,
+                                    unselectedColor = GeoLight.BorderControl,
+                                ),
+                            )
+                            Column(modifier = Modifier.weight(1f).padding(vertical = GeoSpace.S4)) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = GeoLight.TextPrimary,
+                                )
+                                Text(
+                                    text = description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = GeoLight.TextSecondary,
+                                )
+                            }
+                        }
                     }
                 }
                 SettingsSection(title = stringResource(R.string.dataset_details)) {

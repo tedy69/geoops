@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,7 +35,43 @@ fun GeoOpsTheme(content: @Composable () -> Unit) {
             },
         )
     }
-    val colors = lightColorScheme(
+    val colorScheme = if (GeoPaletteState.isDark) darkColorScheme(
+        primary = GeoLight.ActionPrimary,
+        onPrimary = GeoLight.ActionOnPrimary,
+        primaryContainer = GeoLight.SurfaceSubtle,
+        onPrimaryContainer = GeoLight.TextPrimary,
+        secondary = GeoLight.TextSecondary,
+        onSecondary = GeoLight.SurfaceCanvas,
+        secondaryContainer = GeoLight.SurfaceSubtle,
+        onSecondaryContainer = GeoLight.TextPrimary,
+        tertiary = GeoLight.VizSupport,
+        onTertiary = GeoLight.SurfaceCanvas,
+        tertiaryContainer = GeoLight.SurfaceSubtle,
+        onTertiaryContainer = GeoLight.TextPrimary,
+        background = GeoLight.SurfaceCanvas,
+        onBackground = GeoLight.TextPrimary,
+        surface = GeoLight.SurfacePanel,
+        onSurface = GeoLight.TextPrimary,
+        surfaceVariant = GeoLight.SurfaceSubtle,
+        onSurfaceVariant = GeoLight.TextSecondary,
+        surfaceTint = GeoLight.SurfaceCanvas,
+        inverseSurface = GeoLight.TextPrimary,
+        inverseOnSurface = GeoLight.SurfaceCanvas,
+        error = GeoLight.TextPrimary,
+        onError = GeoLight.SurfaceCanvas,
+        errorContainer = GeoLight.SurfaceSubtle,
+        onErrorContainer = GeoLight.TextPrimary,
+        outline = GeoLight.BorderControl,
+        outlineVariant = GeoLight.Divider,
+        scrim = Color.Black.copy(alpha = 0.32f),
+        surfaceBright = GeoLight.SurfacePanel,
+        surfaceDim = GeoLight.SurfaceCanvas,
+        surfaceContainer = GeoLight.SurfacePanel,
+        surfaceContainerHigh = GeoLight.SurfacePanel,
+        surfaceContainerHighest = GeoLight.SurfacePanel,
+        surfaceContainerLow = GeoLight.SurfacePanel,
+        surfaceContainerLowest = GeoLight.SurfacePanel,
+    ) else lightColorScheme(
         primary = GeoLight.ActionPrimary,
         onPrimary = GeoLight.ActionOnPrimary,
         primaryContainer = GeoLight.SurfaceSubtle,
@@ -139,7 +176,7 @@ fun GeoOpsTheme(content: @Composable () -> Unit) {
         handleColor = GeoLight.VizInk,
         backgroundColor = GeoLight.SurfaceSelected,
     )
-    MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes) {
+    MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = shapes) {
         CompositionLocalProvider(LocalTextSelectionColors provides selectionColors, content = content)
     }
 }

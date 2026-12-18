@@ -13,8 +13,10 @@ import com.geoops.app.data.location.AndroidLocationGateway
 import com.geoops.app.data.local.seed.BundledDatasetSource
 import com.geoops.app.data.local.seed.DatasetSource
 import com.geoops.app.data.repository.GeoOpsRepositoryImpl
+import com.geoops.app.data.theme.SharedPreferencesThemeRepository
 import com.geoops.app.domain.location.LocationGateway
 import com.geoops.app.domain.repository.GeoOpsRepository
+import com.geoops.app.domain.repository.ThemeRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -81,4 +83,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindLocationGateway(implementation: AndroidLocationGateway): LocationGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindThemeRepository(implementation: SharedPreferencesThemeRepository): ThemeRepository
 }

@@ -371,7 +371,7 @@ private fun MapHostContent(
             val fontScale = LocalDensity.current.fontScale.takeIf { it.isFinite() && it > 0f } ?: 1f
             val renderedScale = fontScale.coerceIn(1f, 1.3f)
             val labelStyle = MaterialTheme.typography.labelSmall.copy(
-                color = GeoLight.SurfaceCanvas,
+                color = GeoLight.MapCanvas,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = (11f * renderedScale / fontScale).sp,
             )
