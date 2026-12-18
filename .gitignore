@@ -13,4 +13,5 @@
 /mobile/build/
 /mobile/app/build/
 /mobile/local.properties
+/release/
 .idea/

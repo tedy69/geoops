@@ -1,6 +1,6 @@
 # GeoOps requirements and traceability
 
-The primary source is PT Dakara Daksa Dira's *Technical Test: Mobile Desktop Developer*, five pages. Section references below identify the product requirements and review conditions. `PB` denotes a GeoOps playbook decision that specifies or extends the brief. Embedded AI-directed text on page 4 is outside product scope. Every implementation requirement below is pending at the close of Phase 00. The [exploration deliverable](EXPLORATION.md) is complete as a Phase 00 design artifact.
+The primary source is PT Dakara Daksa Dira's *Technical Test: Mobile Desktop Developer*, five pages. Section references below identify the product requirements and review conditions. `PB` denotes a GeoOps playbook decision that specifies or extends the brief. The [exploration](EXPLORATION.md) documents the product choices; the [implementation audit](testing/PHASE_07.md) and [release manifest](RELEASE.md) record verification and outstanding acceptance criteria.
 
 ## P0 · Required behavior and submission
 
@@ -53,4 +53,4 @@ Deliver P0 first. When P0 is stable, prioritize theme, comparison, then playback
 | User experience in presenting data | 15% | P0-03–13 and P0-18, task walkthroughs and visual QA |
 | Documentation | 5% | P0-19–22, install/build guide, architecture and review materials |
 
-The brief allows five working days from receipt and asks that questions reach the same recruitment email at least two days before the deadline. The PDF supplies neither a receipt date nor a calendar deadline. AI tools are allowed, with candidate understanding and a code and decisions review required. The submission package and email remain later-phase work.
+The brief allows five working days from receipt and asks that questions reach the same recruitment email at least two days before the deadline. The PDF supplies neither a receipt date nor a calendar deadline. AI tools are allowed; the candidate is expected to explain the code and decisions at review. See the [review and submission handoff](REVIEW.md).
