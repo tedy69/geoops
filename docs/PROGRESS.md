@@ -1,6 +1,10 @@
 # GeoOps progress
 
-## Current checkpoint · Android timeline playback refinement (reopened Phase 07)
+## Current checkpoint · Repository hosting and hosted CI (2026-12-19)
+
+The local repository was pushed without history rewrite to the private GitHub repository [tedy69/geoops](https://github.com/tedy69/geoops) (`origin`, branch `main`). Two CI repairs were required: `dcd0e3d` locates `sdkmanager` under the hosted runner's Android SDK and accepts licenses before installing platform 36 and build-tools 35.0.0; `4173c8b` normalizes CRLF line endings in the Rust CSV rejection test so it mutates the fixture on Windows checkouts. Local Rust verification passed (`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`: 15 passed, 1 ignored). Hosted CI run [50452925274](https://github.com/tedy69/geoops/actions/runs/50452925274) for commit `4173c8b` passed all four jobs — `shared`, `Desktop (macos-15)`, `Desktop (windows-2025)` and `android` — and uploaded `geoops-macos-arm64`, `geoops-windows-x64` and `geoops-android-debug` artifacts. Android instrumentation remains local-only in the hosted matrix, and the Windows installer was built but its native runtime was not exercised. Remaining external actions: grant reviewer access, rebuild `release/phase-08/` artifacts from post-refinement Android source if delivering local files, and send the repository link/deadline before submission. See the [release manifest](RELEASE.md#hosted-repository-and-ci-2026-12-19).
+
+## Android timeline playback refinement (reopened Phase 07, preceding checkpoint)
 
 Completed on 2026-12-19 on top of the preserved repository history. The earlier Phase 08 commits remain intact and no history was rewritten; Android sources matched the `d36c714` baseline before this refinement. Full evidence and raw tables are in the [Android playback refinement section](performance/PHASE_07.md#android-timeline-playback-refinement-reopened-phase-07-2026-12-19); silent matching recordings are indexed in [playback-refinement/README.md](performance/playback-refinement/README.md).
 
@@ -22,10 +26,10 @@ Started on clean `main` at `d36c714` (tree `4ad606b2d9253d57df02be261167753592bf
 | --- | --- |
 | P0-01, P0-06, P0-13, P1-02, P1-04 | Clean-checkout arm64 macOS and API 36 emulator builds launched. **137 tests passed** (5 shared, 29 Vitest, 24 Playwright, 15 Rust, 42 JVM, 22 instrumentation); 1 Rust benchmark ignored by default. The desktop regression failed on the baseline and passed after the fix. Escape from focused playback restored the native demo to 2,000 activities and returned focus to Timeline. |
 | P0-19 | Reviewed `docs/EXPLORATION.md` against the brief. Its three personas, eight stories, four flows, wireframes and platform allocation match the deliverable. |
-| P0-20 | Root README and platform guides describe both builds, architecture, data, decisions and evidence. Local clean-checkout checks passed. Hosting and reviewer access remain pending authorization. |
+| P0-20 | Root README and platform guides describe both builds, architecture, data, decisions and evidence. Local clean-checkout checks passed. Follow-up 2026-12-19: private repository hosted at `tedy69/geoops`; reviewer access and submission remain external. |
 | P0-21 | APK, macOS package, verified 64-second Android source chapter and the final 3:49.5 narrated native demo (`GeoOps-0.1.0-native-demo.mp4`) are in `release/phase-08/`, with metadata, checksums, native launch evidence and frame/audio verification. |
 | P0-22 | Candidate review notes and invitation deadline rules are documented. Receipt date and external submission remain pending; no email or upload was sent. |
-| P1-05 | GitHub Actions defines shared validation, Android lint/JVM tests/APK, macOS/Rust builds and Windows NSIS packaging. `actionlint` and local equivalents passed on available platforms. A hosted run and its artifacts still need an authorized remote. |
+| P1-05 | GitHub Actions defines shared validation, Android lint/JVM tests/APK, macOS/Rust builds and Windows NSIS packaging. `actionlint` and local equivalents passed. Follow-up 2026-12-19: hosted run `50452925274` passed all four jobs on `4173c8b` and uploaded macOS, Windows and Android artifacts; Android instrumentation remains local-only. |
 
 The [visual gate](screenshots/phase-08/README.md) records matched light/dark screenshots, contrast and scoped keyboard results, replacing a duplicated Phase 07 comparison. Applied upstream Anti-Slop 4.1.1 core and relevant supplements in `during` mode, including Pixel screenshot mode, and ECC deployment, technical writing, accessibility, verification and commit review. Ruflo MCP tools were not exposed. Existing limits on platform coverage, assistive technology and measured performance remain in the manifest. Stop at Phase 08.
 

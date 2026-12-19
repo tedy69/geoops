@@ -30,7 +30,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-The browser integration suite uses installed Chrome and a test-only IPC stand-in to exercise layouts and request payloads. The production workbench uses native Tauri commands. See [the release manifest](../docs/RELEASE.md) for the clean-checkout native build and launch. On a Windows x64 build host, install the Visual Studio C++ build tools, Windows SDK and Edge WebView2 Runtime, then run `pnpm tauri build --bundles nsis -- --locked`. The GitHub Actions workflow targets that installer; the Windows build and runtime have not been verified.
+The browser integration suite uses installed Chrome and a test-only IPC stand-in to exercise layouts and request payloads. The production workbench uses native Tauri commands. See [the release manifest](../docs/RELEASE.md) for the clean-checkout native build and launch. On a Windows x64 build host, install the Visual Studio C++ build tools, Windows SDK and Edge WebView2 Runtime, then run `pnpm tauri build --bundles nsis -- --locked`. The GitHub Actions workflow builds and uploads that installer on `windows-2025`; the Windows native runtime has not been exercised.
 
 Timeline opens with focus in the playback panel. Press Escape there or use Close timeline playback to cancel replay, restore the previous scope and return focus to Timeline. If a widget is maximized, closing playback leaves it maximized; press Escape again to restore the workbench.
 
