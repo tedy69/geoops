@@ -74,6 +74,30 @@ class NetworkViewModelTest {
     }
 
     @Test
+    fun playbackWindowGraphUpdatesReuseCachedPositionsWithoutStartingLayout() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val repository = TestRepository()
+        val graph = AnalyticsEngine.workspaceFromDataset(repository.dataset, Filter.All).graph
+        val viewModel = NetworkViewModel(dispatcher)
+        viewModel.updateGraph(graph)
+        advanceUntilIdle()
+        val initialPositions = viewModel.state.value.positions
+
+        val visibleIds = graph.nodes.take(graph.nodes.size / 2).map { it.id }.toSet()
+        val windowGraph = GraphSnapshot(
+            nodes = graph.nodes.filter { it.id in visibleIds },
+            edges = graph.edges.filter { it.source in visibleIds && it.target in visibleIds },
+        )
+        viewModel.updateGraph(windowGraph)
+
+        assertFalse(viewModel.state.value.layoutLoading)
+        assertEquals(visibleIds, viewModel.state.value.positions.keys)
+        visibleIds.forEach { id ->
+            assertEquals(initialPositions[id], viewModel.state.value.positions[id])
+        }
+    }
+
+    @Test
     fun retryLayoutAndEmptyGraphResetState() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val repository = TestRepository()

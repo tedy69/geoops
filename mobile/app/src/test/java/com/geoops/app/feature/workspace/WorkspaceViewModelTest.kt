@@ -8,6 +8,7 @@ import com.geoops.app.domain.model.ActivityPage
 import com.geoops.app.domain.model.DatasetInfo
 import com.geoops.app.domain.model.DatasetRecords
 import com.geoops.app.domain.model.Filter
+import com.geoops.app.domain.model.PlaybackSpeed
 import com.geoops.app.domain.model.RecordDetail
 import com.geoops.app.domain.model.Selection
 import com.geoops.app.domain.model.SortColumn
@@ -21,8 +22,10 @@ import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -33,6 +36,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -59,6 +63,7 @@ private class FakeRepository(
     var failWorkspace = false
     var failTable = false
     var workspaceGate: CompletableDeferred<Unit>? = null
+    var tableGate: CompletableDeferred<Unit>? = null
     val workspaceCalls = mutableListOf<Filter>()
     val tableCalls = mutableListOf<Pair<Filter, TableOptions>>()
 
@@ -79,6 +84,9 @@ private class FakeRepository(
 
     override suspend fun loadActivityPage(filter: Filter, options: TableOptions): Result<ActivityPage> {
         tableCalls += filter to options
+        val gate = tableGate
+        tableGate = null
+        gate?.await()
         if (failTable) return Result.failure(IllegalStateException("table failed"))
         return Result.success(AnalyticsEngine.activityPageFromDataset(dataset, filter, options))
     }
@@ -253,6 +261,130 @@ class WorkspaceViewModelTest {
         assertFalse(viewModel.state.value.playback.open)
         assertEquals(Filter.All, viewModel.state.value.filter)
         assertEquals(Filter.All, repository.workspaceCalls.last())
+    }
+
+    @Test
+    fun playbackWindowCommitKeepsFilterAnalyticsAndTableSynchronizedWithoutLoadingFlicker() = runTest {
+        val repository = FakeRepository()
+        val viewModel = WorkspaceViewModel(repository)
+        advanceUntilIdle()
+        val initialWorkspace = viewModel.analyticsState.value.workspace
+        val initialTable = viewModel.tableState.value.table
+        val workspaceGate = CompletableDeferred<Unit>()
+        val tableGate = CompletableDeferred<Unit>()
+        repository.workspaceGate = workspaceGate
+        repository.tableGate = tableGate
+
+        viewModel.openPlayback()
+        runCurrent()
+        assertTrue(viewModel.playbackState.value.open)
+        assertEquals(Filter.All, viewModel.filterState.value)
+        assertSame(initialWorkspace, viewModel.analyticsState.value.workspace)
+        assertSame(initialTable, viewModel.tableState.value.table)
+        assertFalse(viewModel.analyticsState.value.loading)
+        assertFalse(viewModel.tableState.value.tableLoading)
+        assertFalse(viewModel.state.value.workspaceLoading)
+        assertFalse(viewModel.state.value.tableLoading)
+
+        workspaceGate.complete(Unit)
+        runCurrent()
+        assertEquals(Filter.All, viewModel.filterState.value)
+        assertSame(initialWorkspace, viewModel.analyticsState.value.workspace)
+        assertSame(initialTable, viewModel.tableState.value.table)
+
+        tableGate.complete(Unit)
+        advanceUntilIdle()
+        val committedFilter = viewModel.filterState.value
+        assertEquals("2025-05-31", committedFilter.startInclusive.toString())
+        assertEquals("2025-06-07", committedFilter.endExclusive.toString())
+        assertEquals(committedFilter, viewModel.analyticsState.value.workspace?.filter)
+        assertEquals(committedFilter, viewModel.state.value.workspace?.filter)
+        assertEquals(0, viewModel.tableState.value.tableOptions.page)
+        assertFalse(viewModel.analyticsState.value.loading)
+        assertFalse(viewModel.tableState.value.tableLoading)
+    }
+
+    @Test
+    fun playbackStepsEmitOneAnalyticsAndTableUpdatePerWindowAndStaySeparateFromControls() = runTest {
+        val repository = FakeRepository()
+        val viewModel = WorkspaceViewModel(repository)
+        advanceUntilIdle()
+        viewModel.openPlayback()
+        advanceUntilIdle()
+        val analyticsBeforeControls = viewModel.analyticsState.value
+        val tableBeforeControls = viewModel.tableState.value
+        val workspaceViewBeforeControls = viewModel.workspaceState.value
+        val filterBeforeControls = viewModel.filterState.value
+        val workspaceCallsAtOpen = repository.workspaceCalls.size
+        val tableCallsAtOpen = repository.tableCalls.size
+
+        viewModel.setPlaybackSpeed(PlaybackSpeed.Double)
+        viewModel.togglePlayback()
+        runCurrent()
+        assertSame(analyticsBeforeControls, viewModel.analyticsState.value)
+        assertSame(tableBeforeControls, viewModel.tableState.value)
+        assertSame(workspaceViewBeforeControls, viewModel.workspaceState.value)
+        assertEquals(filterBeforeControls, viewModel.filterState.value)
+        assertEquals(workspaceCallsAtOpen, repository.workspaceCalls.size)
+        assertEquals(tableCallsAtOpen, repository.tableCalls.size)
+
+        val analyticsEmissions = mutableListOf<com.geoops.app.feature.workspace.AnalyticsUiState>()
+        val tableEmissions = mutableListOf<com.geoops.app.feature.workspace.TableContentState>()
+        val analyticsJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.analyticsState.collect { analyticsEmissions += it }
+        }
+        val tableJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.tableState.collect { tableEmissions += it }
+        }
+        analyticsEmissions.clear()
+        tableEmissions.clear()
+
+        repeat(3) {
+            advanceTimeBy(350)
+            runCurrent()
+        }
+        assertEquals(3, viewModel.playbackState.value.positionIndex)
+        assertEquals(workspaceCallsAtOpen + 3, repository.workspaceCalls.size)
+        assertEquals(tableCallsAtOpen + 3, repository.tableCalls.size)
+        assertEquals(3, analyticsEmissions.size)
+        assertTrue(tableEmissions.size in 1..3)
+        assertTrue(analyticsEmissions.none { it.loading })
+        assertTrue(tableEmissions.none { it.tableLoading })
+        assertEquals(viewModel.filterState.value, viewModel.analyticsState.value.workspace?.filter)
+        analyticsJob.cancel()
+        tableJob.cancel()
+        viewModel.pausePlayback()
+    }
+
+    @Test
+    fun rapidSpeedChangesRescheduleWithoutDuplicateSteps() = runTest {
+        val repository = FakeRepository()
+        val viewModel = WorkspaceViewModel(repository)
+        advanceUntilIdle()
+        viewModel.openPlayback()
+        advanceUntilIdle()
+        val callsAtOpen = repository.workspaceCalls.size
+        viewModel.setPlaybackSpeed(PlaybackSpeed.Half)
+        viewModel.togglePlayback()
+        runCurrent()
+        advanceTimeBy(300)
+        runCurrent()
+        assertEquals(0, viewModel.playbackState.value.positionIndex)
+
+        viewModel.setPlaybackSpeed(PlaybackSpeed.Double)
+        runCurrent()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, viewModel.playbackState.value.positionIndex)
+        assertEquals(callsAtOpen + 1, repository.workspaceCalls.size)
+
+        viewModel.setPlaybackSpeed(PlaybackSpeed.Normal)
+        runCurrent()
+        advanceTimeBy(700)
+        runCurrent()
+        assertEquals(2, viewModel.playbackState.value.positionIndex)
+        assertEquals(callsAtOpen + 2, repository.workspaceCalls.size)
+        viewModel.pausePlayback()
     }
 
     @Test
