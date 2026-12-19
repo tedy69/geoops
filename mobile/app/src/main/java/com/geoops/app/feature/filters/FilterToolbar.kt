@@ -23,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geoops.app.R
 import com.geoops.app.core.common.Formatters
 import com.geoops.app.core.designsystem.component.GeoIconButton
@@ -42,9 +45,14 @@ import com.geoops.app.core.designsystem.theme.GeoRadius
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.DatasetInfo
 import com.geoops.app.domain.model.Filter
-import com.geoops.app.feature.playback.LocalPlaybackUi
+import com.geoops.app.feature.playback.EmptyPlaybackState
+import com.geoops.app.feature.playback.LocalPlaybackBinding
+import com.geoops.app.feature.playback.PlaybackBinding
+import com.geoops.app.feature.playback.PlaybackHeaderState
 import com.geoops.app.feature.playback.PlaybackPanel
 import com.geoops.app.feature.playback.rememberPlaybackDates
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun FilterToolbar(
@@ -53,8 +61,19 @@ fun FilterToolbar(
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val playback = LocalPlaybackUi.current
-    val openPlayback = playback?.state?.takeIf { it.open }
+    val playbackBinding = LocalPlaybackBinding.current
+    val playbackHeaderFlow = remember(playbackBinding) {
+        (playbackBinding?.state ?: EmptyPlaybackState)
+            .map { PlaybackHeaderState(it.open, it.rangeStart, it.rangeEndInclusive) }
+            .distinctUntilChanged()
+    }
+    val initialHeader = remember(playbackBinding) {
+        playbackBinding?.state?.value?.let {
+            PlaybackHeaderState(it.open, it.rangeStart, it.rangeEndInclusive)
+        } ?: PlaybackHeaderState()
+    }
+    val header by playbackHeaderFlow.collectAsStateWithLifecycle(initialValue = initialHeader)
+    val openPlayback = header.takeIf { playbackBinding != null && it.open }
     val fullStart = dataset?.firstDate
     val fullEnd = dataset?.lastDate
     val effectiveStart = openPlayback?.rangeStart ?: filter.startInclusive ?: fullStart
@@ -115,13 +134,13 @@ fun FilterToolbar(
                     )
                 }
             }
-            if (playback != null) {
+            if (playbackBinding != null) {
                 GeoIconButton(
                     icon = Icons.Outlined.PlayCircle,
                     contentDescription = stringResource(R.string.playback_title),
-                    onClick = playback.actions.onToggleOpen,
+                    onClick = playbackBinding.actions.onToggleOpen,
                     enabled = dataset != null,
-                    selected = playback.state.open,
+                    selected = header.open,
                 )
             }
             FilterButton(
@@ -130,13 +149,23 @@ fun FilterToolbar(
                 onClick = onOpenFilters,
             )
         }
-        if (playback != null && playback.state.open) {
-            PlaybackPanel(
-                state = playback.state,
-                actions = playback.actions,
+        if (playbackBinding != null && header.open) {
+            PlaybackPanelHost(
+                binding = playbackBinding,
                 modifier = Modifier.padding(horizontal = GeoSpace.S16).padding(bottom = GeoSpace.S8),
             )
         }
+    }
+}
+
+@Composable
+private fun PlaybackPanelHost(
+    binding: PlaybackBinding,
+    modifier: Modifier = Modifier,
+) {
+    val state by binding.state.collectAsStateWithLifecycle()
+    if (state.open) {
+        PlaybackPanel(state = state, actions = binding.actions, modifier = modifier)
     }
 }
 

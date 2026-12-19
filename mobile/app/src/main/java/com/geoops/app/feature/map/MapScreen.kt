@@ -36,7 +36,7 @@ import com.geoops.app.domain.model.Selection
 import com.geoops.app.domain.model.WorkspaceSnapshot
 import com.geoops.app.feature.common.ViewportControls
 import com.geoops.app.feature.filters.FilterToolbar
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.WorkspaceContentState
 
 data class MapFocusedAsset(
     val id: String,
@@ -46,8 +46,9 @@ data class MapFocusedAsset(
 
 @Composable
 fun MapScreen(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
     mapState: MapUiState,
+    preserveCamera: Boolean,
     focusRequest: MapFocusRequest?,
     focusedAsset: MapFocusedAsset?,
     onWorkspaceChanged: (WorkspaceSnapshot?) -> Unit,
@@ -156,6 +157,7 @@ fun MapScreen(
                         rendererKey = mapState.rendererKey,
                         styleJson = mapState.baseStyleJson,
                         scene = mapState.scene,
+                        preserveCamera = preserveCamera,
                         layer = mapState.layer,
                         selectedActivityId = selectionOverlayId,
                         selectedCoordinates = selectedCoordinates,

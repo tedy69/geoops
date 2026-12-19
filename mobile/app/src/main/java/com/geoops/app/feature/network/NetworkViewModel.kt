@@ -61,39 +61,62 @@ class NetworkViewModel @Inject constructor(
         graph = snapshot
         graphVersion += 1
         val version = graphVersion
-        val existingSelection = if (detail != null) {
-            selectedNode
-        } else {
-            null
-        }
-        val selectedId = existingSelection?.id
-        mutableState.update {
-            it.copy(
-                searchResults = results,
-                nodeCount = nextNodes.size,
-                edgeCount = snapshot?.edges?.size ?: 0,
-                selectedNodeId = selectedId,
-                selectedNode = detail?.node,
-                neighbors = detail?.neighbors.orEmpty(),
-                componentSize = detail?.componentSize ?: 0,
-                layoutError = null,
-            )
-        }
+        val selectedId = if (detail != null) selectedNode?.id else null
+        val nodeCount = nextNodes.size
+        val edgeCount = snapshot?.edges?.size ?: 0
+        val neighbors = detail?.neighbors.orEmpty()
+        val componentSize = detail?.componentSize ?: 0
         if (snapshot == null || nextNodes.isEmpty()) {
             layoutJob?.cancel()
             mutableState.update {
-                it.copy(positions = emptyMap(), layoutLoading = false, layoutError = null)
+                it.copy(
+                    searchResults = results,
+                    nodeCount = nodeCount,
+                    edgeCount = edgeCount,
+                    selectedNodeId = selectedId,
+                    selectedNode = detail?.node,
+                    neighbors = neighbors,
+                    componentSize = componentSize,
+                    positions = emptyMap(),
+                    layoutLoading = false,
+                    layoutError = null,
+                )
             }
             return
         }
         val missing = nextNodes.any { it.id !in positionCache }
         if (!missing) {
             val positions = nextNodes.associate { it.id to positionCache.getValue(it.id) }
-            mutableState.update { it.copy(positions = positions, layoutLoading = false, layoutError = null) }
+            mutableState.update {
+                it.copy(
+                    searchResults = results,
+                    nodeCount = nodeCount,
+                    edgeCount = edgeCount,
+                    selectedNodeId = selectedId,
+                    selectedNode = detail?.node,
+                    neighbors = neighbors,
+                    componentSize = componentSize,
+                    positions = positions,
+                    layoutLoading = false,
+                    layoutError = null,
+                )
+            }
             return
         }
         layoutJob?.cancel()
-        mutableState.update { it.copy(layoutLoading = true, layoutError = null) }
+        mutableState.update {
+            it.copy(
+                searchResults = results,
+                nodeCount = nodeCount,
+                edgeCount = edgeCount,
+                selectedNodeId = selectedId,
+                selectedNode = detail?.node,
+                neighbors = neighbors,
+                componentSize = componentSize,
+                layoutLoading = true,
+                layoutError = null,
+            )
+        }
         layoutJob = viewModelScope.launch {
             try {
                 val computed = withContext(defaultDispatcher) { GraphLayout.compute(snapshot) }

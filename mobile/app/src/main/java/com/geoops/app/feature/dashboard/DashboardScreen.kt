@@ -69,11 +69,11 @@ import com.geoops.app.domain.model.GroupCount
 import com.geoops.app.domain.model.TrendBucket
 import com.geoops.app.domain.model.WorkspaceSnapshot
 import com.geoops.app.feature.filters.FilterToolbar
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.WorkspaceContentState
 
 @Composable
 fun DashboardScreen(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,
@@ -128,7 +128,7 @@ fun DashboardScreen(
 
 @Composable
 private fun DashboardContent(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,

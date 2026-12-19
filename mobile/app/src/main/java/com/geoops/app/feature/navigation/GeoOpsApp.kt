@@ -32,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,11 +75,13 @@ import com.geoops.app.feature.detail.DetailViewModel
 import com.geoops.app.feature.filters.FilterSheet
 import com.geoops.app.feature.map.MapRoute
 import com.geoops.app.feature.network.NetworkRoute
-import com.geoops.app.feature.playback.LocalPlaybackUi
-import com.geoops.app.feature.playback.PlaybackUi
+import com.geoops.app.feature.playback.LocalPlaybackBinding
+import com.geoops.app.feature.playback.PlaybackBinding
 import com.geoops.app.feature.playback.PlaybackUiActions
 import com.geoops.app.feature.settings.SettingsScreen
 import com.geoops.app.feature.workspace.WorkspaceViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 private object GeoRoutes {
     const val Home = "home"
@@ -105,14 +108,12 @@ fun GeoOpsApp(
 ) {
     val navController = rememberNavController()
     val viewModel: WorkspaceViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in topLevelRoutes
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var comparisonOpen by rememberSaveable { mutableStateOf(false) }
     val comparisonViewModel: ComparisonViewModel = hiltViewModel()
-    val comparisonState by comparisonViewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
@@ -126,17 +127,19 @@ fun GeoOpsApp(
     LaunchedEffect(currentRoute) {
         if (currentRoute !in topLevelRoutes) viewModel.pausePlayback()
     }
-    val playback = PlaybackUi(
-        state = state.playback,
-        actions = PlaybackUiActions(
-            onToggleOpen = viewModel::togglePlaybackPanel,
-            onPlayPause = viewModel::togglePlayback,
-            onReset = viewModel::resetPlayback,
-            onSeek = viewModel::seekPlayback,
-            onSpeed = viewModel::setPlaybackSpeed,
-            onClose = viewModel::closePlayback,
-        ),
-    )
+    val playbackBinding = remember(viewModel) {
+        PlaybackBinding(
+            state = viewModel.playbackState,
+            actions = PlaybackUiActions(
+                onToggleOpen = viewModel::togglePlaybackPanel,
+                onPlayPause = viewModel::togglePlayback,
+                onReset = viewModel::resetPlayback,
+                onSeek = viewModel::seekPlayback,
+                onSpeed = viewModel::setPlaybackSpeed,
+                onClose = viewModel::closePlayback,
+            ),
+        )
+    }
 
     val navigateTop: (String) -> Unit = { target ->
         navController.navigate(target) {
@@ -150,116 +153,156 @@ fun GeoOpsApp(
     }
     val openFilters = { filtersOpen = true }
 
-    CompositionLocalProvider(LocalPlaybackUi provides playback) {
-    Column(Modifier.fillMaxSize().background(GeoLight.SurfaceCanvas).imePadding()) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            NavHost(
-                navController = navController,
-                startDestination = GeoRoutes.Home,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                composable(GeoRoutes.Home) {
-                    DashboardScreen(
-                        state = state,
-                        onOpenFilters = openFilters,
-                        onClearFilters = viewModel::clearFilters,
-                        onRetry = viewModel::retryWorkspace,
-                        onOpenSettings = { navController.navigate(GeoRoutes.Settings) },
-                        onOpenComparison = { comparisonOpen = true },
-                    )
-                }
-                composable(GeoRoutes.Map) {
-                    MapRoute(
-                        state = state,
-                        onOpenFilters = openFilters,
-                        onClearFilters = viewModel::clearFilters,
-                        onOpenSelection = openDetail,
-                        onRetryWorkspace = viewModel::retryWorkspace,
-                    )
-                }
-                composable(GeoRoutes.Network) {
-                    NetworkRoute(
-                        state = state,
-                        onOpenFilters = openFilters,
-                        onClearFilters = viewModel::clearFilters,
-                        onOpenData = { navigateTop(GeoRoutes.Data) },
-                        onOpenSelection = openDetail,
-                        onRetryWorkspace = viewModel::retryWorkspace,
-                    )
-                }
-                composable(GeoRoutes.Data) {
-                    DataScreen(
-                        state = state,
-                        onOpenFilters = openFilters,
-                        onSearchChange = viewModel::onSearchChange,
-                        onSubmitSearch = viewModel::submitSearch,
-                        onClearSearch = viewModel::clearSearch,
-                        onSort = viewModel::sortBy,
-                        onToggleSortDirection = viewModel::toggleSortDirection,
-                        onPage = viewModel::requestPage,
-                        onRetry = viewModel::retryTable,
-                        onOpenRecord = { activity -> openDetail(Selection.Activity(activity.id)) },
-                    )
-                }
-                composable(GeoRoutes.Settings) {
-                    SettingsScreen(
-                        dataset = state.dataset,
-                        themeMode = themeMode,
-                        onThemeModeChange = onThemeModeChange,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable(
-                    route = GeoRoutes.DetailPattern,
-                    arguments = listOf(
-                        navArgument("selectionType") { type = NavType.StringType },
-                        navArgument("id") { type = NavType.StringType },
-                    ),
-                ) { entry ->
-                    val detailViewModel: DetailViewModel = hiltViewModel(entry)
-                    val detailState by detailViewModel.state.collectAsStateWithLifecycle()
-                    DetailScreen(
-                        state = detailState,
-                        onBack = { navController.popBackStack() },
-                        onOpenSelection = openDetail,
-                        onRetry = detailViewModel::retry,
-                    )
+    CompositionLocalProvider(LocalPlaybackBinding provides playbackBinding) {
+        Column(Modifier.fillMaxSize().background(GeoLight.SurfaceCanvas).imePadding()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = GeoRoutes.Home,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    composable(GeoRoutes.Home) {
+                        val content by viewModel.workspaceState.collectAsStateWithLifecycle()
+                        DashboardScreen(
+                            state = content,
+                            onOpenFilters = openFilters,
+                            onClearFilters = viewModel::clearFilters,
+                            onRetry = viewModel::retryWorkspace,
+                            onOpenSettings = { navController.navigate(GeoRoutes.Settings) },
+                            onOpenComparison = { comparisonOpen = true },
+                        )
+                    }
+                    composable(GeoRoutes.Map) {
+                        val content by viewModel.workspaceState.collectAsStateWithLifecycle()
+                        val playbackOpen by remember(viewModel) {
+                            viewModel.playbackState.map { it.open }.distinctUntilChanged()
+                        }.collectAsStateWithLifecycle(initialValue = false)
+                        MapRoute(
+                            state = content,
+                            preserveCamera = playbackOpen,
+                            onOpenFilters = openFilters,
+                            onClearFilters = viewModel::clearFilters,
+                            onOpenSelection = openDetail,
+                            onRetryWorkspace = viewModel::retryWorkspace,
+                        )
+                    }
+                    composable(GeoRoutes.Network) {
+                        val content by viewModel.workspaceState.collectAsStateWithLifecycle()
+                        NetworkRoute(
+                            state = content,
+                            onOpenFilters = openFilters,
+                            onClearFilters = viewModel::clearFilters,
+                            onOpenData = { navigateTop(GeoRoutes.Data) },
+                            onOpenSelection = openDetail,
+                            onRetryWorkspace = viewModel::retryWorkspace,
+                        )
+                    }
+                    composable(GeoRoutes.Data) {
+                        val datasetState by viewModel.datasetState.collectAsStateWithLifecycle()
+                        val filter by viewModel.filterState.collectAsStateWithLifecycle()
+                        val tableState by viewModel.tableState.collectAsStateWithLifecycle()
+                        DataScreen(
+                            datasetState = datasetState,
+                            filter = filter,
+                            tableState = tableState,
+                            onOpenFilters = openFilters,
+                            onSearchChange = viewModel::onSearchChange,
+                            onSubmitSearch = viewModel::submitSearch,
+                            onClearSearch = viewModel::clearSearch,
+                            onSort = viewModel::sortBy,
+                            onToggleSortDirection = viewModel::toggleSortDirection,
+                            onPage = viewModel::requestPage,
+                            onRetry = viewModel::retryTable,
+                            onOpenRecord = { activity -> openDetail(Selection.Activity(activity.id)) },
+                        )
+                    }
+                    composable(GeoRoutes.Settings) {
+                        val datasetState by viewModel.datasetState.collectAsStateWithLifecycle()
+                        SettingsScreen(
+                            dataset = datasetState.dataset,
+                            themeMode = themeMode,
+                            onThemeModeChange = onThemeModeChange,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(
+                        route = GeoRoutes.DetailPattern,
+                        arguments = listOf(
+                            navArgument("selectionType") { type = NavType.StringType },
+                            navArgument("id") { type = NavType.StringType },
+                        ),
+                    ) { entry ->
+                        val detailViewModel: DetailViewModel = hiltViewModel(entry)
+                        val detailState by detailViewModel.state.collectAsStateWithLifecycle()
+                        DetailScreen(
+                            state = detailState,
+                            onBack = { navController.popBackStack() },
+                            onOpenSelection = openDetail,
+                            onRetry = detailViewModel::retry,
+                        )
+                    }
                 }
             }
+            if (showBottomBar) {
+                GeoBottomBar(
+                    currentRoute = currentRoute,
+                    onSelect = navigateTop,
+                )
+            }
         }
-        if (showBottomBar) {
-            GeoBottomBar(
-                currentRoute = currentRoute,
-                onSelect = navigateTop,
-            )
-        }
-    }
     }
 
-    val dataset = state.dataset
-    if (filtersOpen && dataset != null) {
-        FilterSheet(
-            dataset = dataset,
-            currentFilter = state.filter,
-            onDismiss = { filtersOpen = false },
-            onApply = { filter ->
-                viewModel.applyFilter(filter)
-                filtersOpen = false
-            },
-        )
+    if (filtersOpen) {
+        FilterSheetHost(viewModel = viewModel, onDismiss = { filtersOpen = false })
     }
-    if (comparisonOpen && dataset != null) {
-        ComparisonSheet(
-            dataset = dataset,
-            appliedFilter = state.filter,
-            state = comparisonState,
-            onCompare = comparisonViewModel::compare,
+    if (comparisonOpen) {
+        ComparisonSheetHost(
+            viewModel = viewModel,
+            comparisonViewModel = comparisonViewModel,
             onDismiss = {
                 comparisonOpen = false
                 comparisonViewModel.clear()
             },
         )
     }
+}
+
+@Composable
+private fun FilterSheetHost(
+    viewModel: WorkspaceViewModel,
+    onDismiss: () -> Unit,
+) {
+    val datasetState by viewModel.datasetState.collectAsStateWithLifecycle()
+    val filter by viewModel.filterState.collectAsStateWithLifecycle()
+    val dataset = datasetState.dataset ?: return
+    FilterSheet(
+        dataset = dataset,
+        currentFilter = filter,
+        onDismiss = onDismiss,
+        onApply = { next ->
+            viewModel.applyFilter(next)
+            onDismiss()
+        },
+    )
+}
+
+@Composable
+private fun ComparisonSheetHost(
+    viewModel: WorkspaceViewModel,
+    comparisonViewModel: ComparisonViewModel,
+    onDismiss: () -> Unit,
+) {
+    val datasetState by viewModel.datasetState.collectAsStateWithLifecycle()
+    val filter by viewModel.filterState.collectAsStateWithLifecycle()
+    val comparisonState by comparisonViewModel.state.collectAsStateWithLifecycle()
+    val dataset = datasetState.dataset ?: return
+    ComparisonSheet(
+        dataset = dataset,
+        appliedFilter = filter,
+        state = comparisonState,
+        onCompare = comparisonViewModel::compare,
+        onDismiss = onDismiss,
+    )
 }
 
 private fun detailRoute(selection: Selection): String {

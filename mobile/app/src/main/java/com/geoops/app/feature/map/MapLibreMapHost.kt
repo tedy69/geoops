@@ -75,6 +75,7 @@ fun MapLibreMapHost(
     rendererKey: Int,
     styleJson: String,
     scene: MapScene?,
+    preserveCamera: Boolean,
     layer: MapLayer,
     selectedActivityId: String?,
     selectedCoordinates: Coordinates?,
@@ -97,6 +98,7 @@ fun MapLibreMapHost(
         MapHostContent(
             styleJson = styleJson,
             scene = scene,
+            preserveCamera = preserveCamera,
             layer = layer,
             selectedActivityId = selectedActivityId,
             selectedCoordinates = selectedCoordinates,
@@ -122,6 +124,7 @@ fun MapLibreMapHost(
 private fun MapHostContent(
     styleJson: String,
     scene: MapScene?,
+    preserveCamera: Boolean,
     layer: MapLayer,
     selectedActivityId: String?,
     selectedCoordinates: Coordinates?,
@@ -308,7 +311,7 @@ private fun MapHostContent(
     var handledFitRequest by remember { mutableIntStateOf(-1) }
     var handledScene by remember { mutableStateOf<MapScene?>(null) }
     var restoredCamera by remember { mutableStateOf(false) }
-    LaunchedEffect(style, scene, fitRequest, followScope) {
+    LaunchedEffect(style, scene, fitRequest, followScope, preserveCamera) {
         val readyMap = map ?: return@LaunchedEffect
         if (style == null) return@LaunchedEffect
         val loadedScene = scene ?: return@LaunchedEffect
@@ -324,7 +327,7 @@ private fun MapHostContent(
             restoredCamera = true
             handledFitRequest = fitRequest
             handledScene = loadedScene
-        } else if (fitRequest != handledFitRequest || (followScope && loadedScene !== handledScene)) {
+        } else if (fitRequest != handledFitRequest || (followScope && !preserveCamera && loadedScene !== handledScene)) {
             fitToBounds(readyMap, loadedScene.bounds, mapView)
             handledFitRequest = fitRequest
             handledScene = loadedScene

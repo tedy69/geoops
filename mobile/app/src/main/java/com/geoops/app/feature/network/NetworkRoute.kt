@@ -5,11 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geoops.app.domain.model.Selection
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.WorkspaceContentState
 
 @Composable
 fun NetworkRoute(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
     onOpenData: () -> Unit,

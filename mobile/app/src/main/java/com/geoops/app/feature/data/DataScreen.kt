@@ -85,17 +85,22 @@ import com.geoops.app.core.designsystem.theme.GeoLight
 import com.geoops.app.core.designsystem.theme.GeoRadius
 import com.geoops.app.core.designsystem.theme.GeoSpace
 import com.geoops.app.domain.model.Activity
+import com.geoops.app.domain.model.ActivityPage
+import com.geoops.app.domain.model.Filter
 import com.geoops.app.domain.model.SortColumn
 import com.geoops.app.domain.model.SortDirection
 import com.geoops.app.domain.model.TableSort
 import com.geoops.app.feature.common.StatusBadge
 import com.geoops.app.feature.filters.FilterToolbar
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.DatasetUiState
+import com.geoops.app.feature.workspace.TableContentState
 import com.geoops.app.feature.workspace.WorkspaceViewModel
 
 @Composable
 fun DataScreen(
-    state: WorkspaceUiState,
+    datasetState: DatasetUiState,
+    filter: Filter,
+    tableState: TableContentState,
     onOpenFilters: () -> Unit,
     onSearchChange: (String) -> Unit,
     onSubmitSearch: () -> Unit,
@@ -112,23 +117,23 @@ fun DataScreen(
             modifier = Modifier.statusBarsPadding(),
         )
         when {
-            state.initializing && state.dataset == null -> DataLoadingContent(
+            datasetState.initializing && datasetState.dataset == null -> DataLoadingContent(
                 message = stringResource(R.string.loading_workspace),
             )
-            state.initializationError != null -> Box(
+            datasetState.initializationError != null -> Box(
                 modifier = Modifier.fillMaxSize().padding(horizontal = GeoSpace.S16),
                 contentAlignment = Alignment.Center,
             ) {
                 GeoErrorState(
                     title = stringResource(R.string.workspace_unavailable),
-                    message = state.initializationError,
+                    message = datasetState.initializationError,
                     onRetry = onRetry,
                 )
             }
             else -> {
                 FilterToolbar(
-                    filter = state.filter,
-                    dataset = state.dataset,
+                    filter = filter,
+                    dataset = datasetState.dataset,
                     onOpenFilters = onOpenFilters,
                 )
                 Column(
@@ -139,7 +144,7 @@ fun DataScreen(
                     verticalArrangement = Arrangement.spacedBy(GeoSpace.S8),
                 ) {
                     GeoSearchField(
-                        value = state.searchDraft,
+                        value = tableState.searchDraft,
                         onValueChange = onSearchChange,
                         placeholder = stringResource(R.string.search_records),
                         contentDescription = stringResource(R.string.search_records),
@@ -150,25 +155,25 @@ fun DataScreen(
                         maxLength = WorkspaceViewModel.MAX_SEARCH_LENGTH,
                     )
                     SortToolbar(
-                        sort = state.tableOptions.sort,
+                        sort = tableState.tableOptions.sort,
                         onSort = onSort,
                         onToggleDirection = onToggleSortDirection,
                     )
                 }
-                if (state.tableError != null) {
+                if (tableState.tableError != null) {
                     GeoInlineError(
-                        message = state.tableError,
+                        message = tableState.tableError,
                         onRetry = onRetry,
                         modifier = Modifier.padding(horizontal = GeoSpace.S16).padding(bottom = GeoSpace.S8),
                     )
                 }
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when {
-                        state.table == null && state.tableLoading -> ListLoadingSkeleton()
-                        state.table == null && state.tableError == null ->
+                        tableState.table == null && tableState.tableLoading -> ListLoadingSkeleton()
+                        tableState.table == null && tableState.tableError == null ->
                             GeoLoadingState(stringResource(R.string.loading_workspace))
                         else -> {
-                            val table = state.table
+                            val table = tableState.table
                             if (table != null && table.items.isEmpty()) {
                                 Column(
                                     modifier = Modifier
@@ -176,7 +181,7 @@ fun DataScreen(
                                         .verticalScroll(rememberScrollState())
                                         .padding(horizontal = GeoSpace.S16, vertical = GeoSpace.S12),
                                 ) {
-                                    if (state.tableOptions.search.isNotBlank()) {
+                                    if (tableState.tableOptions.search.isNotBlank()) {
                                         GeoEmptyState(
                                             title = stringResource(R.string.no_records_search),
                                             description = stringResource(R.string.no_records_search_desc),
@@ -199,7 +204,7 @@ fun DataScreen(
                                 ) {
                                     itemsIndexed(table.items, key = { _, item -> item.id }) { index, activity ->
                                         val assetName = table.assetNames[activity.assetId] ?: activity.assetId
-                                        val regionName = state.dataset?.regionNames?.get(activity.regionCode)
+                                        val regionName = datasetState.dataset?.regionNames?.get(activity.regionCode)
                                             ?: activity.regionCode
                                         RecordRow(
                                             activity = activity,
@@ -216,7 +221,12 @@ fun DataScreen(
                         }
                     }
                 }
-                PaginationFooter(state = state, onPage = onPage)
+                PaginationFooter(
+                    table = tableState.table,
+                    tableLoading = tableState.tableLoading,
+                    tableError = tableState.tableError,
+                    onPage = onPage,
+                )
             }
         }
     }
@@ -494,10 +504,11 @@ private fun RecordRow(
 
 @Composable
 private fun PaginationFooter(
-    state: WorkspaceUiState,
+    table: ActivityPage?,
+    tableLoading: Boolean,
+    tableError: String?,
     onPage: (Int) -> Unit,
 ) {
-    val table = state.table
     val first = if (table != null && table.totalCount > 0 && table.items.isNotEmpty()) {
         table.page * table.pageSize + 1
     } else {
@@ -508,7 +519,7 @@ private fun PaginationFooter(
     val displayPage = minOf((table?.page ?: 0) + 1, pageCount)
     val displayPageCount = Formatters.count(pageCount)
     val pageDescription = stringResource(R.string.page_of, displayPage, displayPageCount)
-    val busy = state.tableLoading || state.tableError != null
+    val busy = tableLoading || tableError != null
     Column(Modifier.fillMaxWidth().background(GeoLight.SurfaceCanvas)) {
         GeoDivider()
         Row(
@@ -521,7 +532,7 @@ private fun PaginationFooter(
         ) {
             Text(
                 text = when {
-                    state.tableLoading -> stringResource(R.string.updating_records)
+                    tableLoading -> stringResource(R.string.updating_records)
                     first > 0 && table != null -> stringResource(
                         R.string.records_range,
                         Formatters.count(first),

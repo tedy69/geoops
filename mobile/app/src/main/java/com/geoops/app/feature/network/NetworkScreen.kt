@@ -93,14 +93,14 @@ import com.geoops.app.domain.model.GraphNode
 import com.geoops.app.domain.model.Selection
 import com.geoops.app.feature.common.ViewportControls
 import com.geoops.app.feature.filters.FilterToolbar
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.WorkspaceContentState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkScreen(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
     networkState: NetworkUiState,
     onGraphChanged: (GraphSnapshot?) -> Unit,
     onQueryChange: (String) -> Unit,

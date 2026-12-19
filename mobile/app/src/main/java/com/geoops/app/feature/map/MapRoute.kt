@@ -26,11 +26,12 @@ import com.geoops.app.domain.model.Selection
 import com.geoops.app.domain.model.WorkspaceSnapshot
 import com.geoops.app.feature.nearby.NearbySheet
 import com.geoops.app.feature.nearby.NearbyViewModel
-import com.geoops.app.feature.workspace.WorkspaceUiState
+import com.geoops.app.feature.workspace.WorkspaceContentState
 
 @Composable
 fun MapRoute(
-    state: WorkspaceUiState,
+    state: WorkspaceContentState,
+    preserveCamera: Boolean,
     onOpenFilters: () -> Unit,
     onClearFilters: () -> Unit,
     onOpenSelection: (Selection) -> Unit,
@@ -104,6 +105,7 @@ fun MapRoute(
     MapScreen(
         state = state,
         mapState = mapState,
+        preserveCamera = preserveCamera,
         focusRequest = focusRequest,
         focusedAsset = focusedAsset,
         onWorkspaceChanged = mapViewModel::onWorkspaceChanged,

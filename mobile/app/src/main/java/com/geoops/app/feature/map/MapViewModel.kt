@@ -141,7 +141,11 @@ class MapViewModel @Inject constructor(
         sceneWorkspace = workspace
         sceneJob?.cancel()
         sceneJob = viewModelScope.launch {
-            mutableState.update { it.copy(sceneLoading = true, sceneError = null) }
+            if (mutableState.value.scene == null) {
+                mutableState.update { it.copy(sceneLoading = true, sceneError = null) }
+            } else if (mutableState.value.sceneError != null) {
+                mutableState.update { it.copy(sceneError = null) }
+            }
             try {
                 val scene = withContext(defaultDispatcher) {
                     MapSceneBuilder.build(workspace, loadedBoundaries)

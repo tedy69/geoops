@@ -1,9 +1,11 @@
 package com.geoops.app.feature.playback
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.geoops.app.domain.model.PlaybackSpeed
 import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 @Immutable
 data class PlaybackUiState(
@@ -30,9 +32,23 @@ data class PlaybackUiActions(
     val onClose: () -> Unit,
 )
 
+@Immutable
+data class PlaybackHeaderState(
+    val open: Boolean = false,
+    val rangeStart: LocalDate? = null,
+    val rangeEndInclusive: LocalDate? = null,
+)
+
 data class PlaybackUi(
     val state: PlaybackUiState,
     val actions: PlaybackUiActions,
 )
 
-val LocalPlaybackUi = compositionLocalOf<PlaybackUi?> { null }
+data class PlaybackBinding(
+    val state: StateFlow<PlaybackUiState>,
+    val actions: PlaybackUiActions,
+)
+
+internal val EmptyPlaybackState: StateFlow<PlaybackUiState> = MutableStateFlow(PlaybackUiState())
+
+val LocalPlaybackBinding = staticCompositionLocalOf<PlaybackBinding?> { null }
