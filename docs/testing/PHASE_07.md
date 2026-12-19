@@ -65,3 +65,5 @@ Used the installed upstream Anti-Slop 4.1.1 core plus UI, Human, Layoutmobile, C
 | Architecture/regression | **PASS** | All shared, Rust, frontend, Android unit/instrumented/lint/build checks passing; no Room schema/module/dependency change; rejected regressions reverted. |
 
 See [Phase 08 release status](../RELEASE.md) for the follow-up to P1-05 and P0-20–P0-22. Phase 07's native Escape focus return was the maximized-widget check. The inline timeline dismissal and focus return were added and verified in Phase 08.
+
+Android timeline playback was subsequently reopened for the refinement recorded in [performance evidence](../performance/PHASE_07.md#android-timeline-playback-refinement-reopened-phase-07-2026-12-19) and [recordings](../performance/playback-refinement/README.md). That refinement supersedes the earlier Android timeline `gfxinfo` values above and adds 4 JVM regression tests (46 JVM and 22 instrumentation passing at that checkpoint).

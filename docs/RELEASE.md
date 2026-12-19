@@ -1,6 +1,6 @@
 # GeoOps 0.1.0 release manifest
 
-Phase 08 verification on 2026-12-19. Release build source: `a838d94` (includes desktop timeline fix `92a13eb`), built from a detached clean checkout. Android and shared sources are unchanged from the verified starting baseline `d36c714`. Build dependencies were resolved against the checked-in lockfiles using the local package caches. Release output is local under `release/phase-08/`.
+Phase 08 verification on 2026-12-19. Release build source: `a838d94` (includes desktop timeline fix `92a13eb`), built from a detached clean checkout. Android and shared sources are unchanged from the verified starting baseline `d36c714`. Build dependencies were resolved against the checked-in lockfiles using the local package caches. Release output is local under `release/phase-08/`. The subsequent Android timeline playback refinement recorded in [performance/PHASE_07.md](performance/PHASE_07.md#android-timeline-playback-refinement-reopened-phase-07-2026-12-19) changed Android sources after these artifacts were produced; rebuild the APK and demo before resuming release publication.
 
 | Artifact | Bytes | SHA-256 |
 | --- | ---: | --- |
