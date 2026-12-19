@@ -383,7 +383,7 @@ fn csv_and_geojson_share_the_fixture_activities() {
 #[test]
 fn malformed_csv_and_inconsistent_repeated_entities_are_rejected() {
     let state = state(FIXTURE);
-    let csv = std::str::from_utf8(CSV).unwrap();
+    let csv = std::str::from_utf8(CSV).unwrap().replace("\r\n", "\n");
     let mut lines: Vec<_> = csv.lines().map(str::to_owned).collect();
     lines[2] = lines[2].replace("Jakarta service hub 1", "Different name");
     for invalid in [
