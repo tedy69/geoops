@@ -10,7 +10,7 @@ type AppDialogProps = {
   description?: string;
   children: ReactNode;
   onClose: () => void;
-  returnFocus?: RefObject<HTMLElement | null>;
+  returnFocus?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
   busy?: boolean;
   wide?: boolean;
 };
@@ -21,7 +21,7 @@ export function AppDialog({ title, description, children, onClose, returnFocus, 
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const restoreFocus = () => {
-    const target = returnFocus?.current;
+    const target = typeof returnFocus === 'function' ? returnFocus() : returnFocus?.current;
     if (target instanceof HTMLElement && target.isConnected && !target.matches(':disabled')) {
       target.focus({ preventScroll: true });
     }

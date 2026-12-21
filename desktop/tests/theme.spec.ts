@@ -11,8 +11,8 @@ async function capture(page: Page, name: string) {
 }
 
 async function setAppearance(page: Page, label: 'System' | 'Light' | 'Dark') {
-  await page.getByRole('combobox', { name: 'Appearance' }).click();
-  await page.getByRole('option', { name: label, exact: true }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: label, exact: true }).click();
 }
 
 test('appearance preference switches semantic themes, persists, and follows the system', async ({ page }) => {

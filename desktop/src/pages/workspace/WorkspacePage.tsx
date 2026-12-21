@@ -58,7 +58,7 @@ export function WorkspacePage() {
   const notice = useStore(workbenchStore, (state) => state.notice);
   const [infoOpen, setInfoOpen] = useState(false);
   const datasetButton = useRef<HTMLButtonElement>(null);
-  const importButton = useRef<HTMLButtonElement>(null);
+  const importTrigger = useRef<HTMLButtonElement>(null);
   const actions = workbenchStore.getState();
 
   useEffect(() => { void workbenchStore.getState().initialize(); }, []);
@@ -72,7 +72,7 @@ export function WorkspacePage() {
         status={status}
         fileAction={fileAction}
         datasetButtonRef={datasetButton}
-        importButtonRef={importButton}
+        importTriggerRef={importTrigger}
         onOpenDataset={() => setInfoOpen(true)}
         onImport={() => { void actions.previewImport(); }}
         onExportCsv={() => { void actions.exportCsv(); }}
@@ -111,7 +111,9 @@ export function WorkspacePage() {
           preview={preview}
           busy={fileAction !== null}
           error={notice?.kind === 'error' ? notice.message : null}
-          returnFocus={importButton}
+          returnFocus={() => importTrigger.current?.isConnected && !importTrigger.current.disabled
+            ? importTrigger.current
+            : document.querySelector<HTMLButtonElement>('[data-header-action="import"]')}
           onDiscard={() => { void actions.discardImport(); }}
           onApply={() => { void actions.applyImport(); }}
         />

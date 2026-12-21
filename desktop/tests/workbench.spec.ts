@@ -84,7 +84,8 @@ test('browser IPC stand-in: populated workbench reflows and maximizes panels', a
 
   await page.setViewportSize({ width: 480, height: 820 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(480);
-  await expect(page.getByRole('heading', { name: 'Operations workspace' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'GeoOps', exact: true })).toBeVisible();
+  await expect(page.getByText('Operations workspace')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
 
@@ -239,7 +240,7 @@ test('browser IPC stand-in: calendar, searchable region, dataset sheet and compa
   await page.getByRole('button', { name: 'Close record inspector' }).click();
   await expect(row).toBeFocused();
 
-  const datasetButton = page.getByRole('button', { name: 'Dataset details' });
+  const datasetButton = page.getByRole('button', { name: 'Synthetic dataset details', exact: true });
   await datasetButton.click();
   const sheet = page.getByRole('dialog', { name: 'Dataset details' });
   await expect(sheet).toContainText('Indonesia facility operations');
@@ -268,6 +269,78 @@ test('browser IPC stand-in: calendar, searchable region, dataset sheet and compa
   )).toBe(true);
   expect(pageErrors).toEqual([]);
 });
+
+test('browser IPC stand-in: header keeps primary actions direct and groups file actions when narrow', async ({ page }) => {
+  const pageErrors: Error[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error));
+  await start(page);
+  const header = page.getByRole('banner');
+  const appearance = header.getByRole('button', { name: 'Appearance', exact: true });
+  await expect(header.getByRole('button', { name: 'Import data', exact: true })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Export CSV', exact: true })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Files', exact: true })).toHaveCount(0);
+  await expect(header).toContainText('Synthetic dataset');
+  await expect(header).not.toContainText('Indonesia facility operations');
+  await screenshot(page, 'browser-1440x900-header');
+
+  await appearance.focus();
+  await page.keyboard.press('Enter');
+  const appearanceMenu = page.getByRole('menu');
+  const systemMode = appearanceMenu.getByRole('menuitemradio', { name: 'System', exact: true });
+  const lightMode = appearanceMenu.getByRole('menuitemradio', { name: 'Light', exact: true });
+  await expect(systemMode).toHaveAttribute('aria-checked', 'true');
+  await expect(systemMode).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(lightMode).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('geoops.theme'))).toBe('light');
+  await expect(appearance).toBeFocused();
+  await appearance.click();
+  await expect(appearanceMenu.getByRole('menuitemradio', { name: 'Light', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(appearance).toBeFocused();
+
+  await header.getByRole('button', { name: 'Synthetic dataset details', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Dataset details' })).toContainText('Indonesia facility operations');
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 600, height: 820 });
+  const files = header.getByRole('button', { name: 'Files', exact: true });
+  await expect(files).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Import data', exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(600);
+  await screenshot(page, 'browser-600x820-header');
+  await files.focus();
+  await page.keyboard.press('Enter');
+  const filesMenu = page.getByRole('menu');
+  await screenshot(page, 'browser-600x820-files-menu');
+  const importItem = filesMenu.getByRole('menuitem', { name: 'Import data', exact: true });
+  const exportItem = filesMenu.getByRole('menuitem', { name: 'Export CSV', exact: true });
+  await expect(importItem).toBeVisible();
+  await expect(importItem).toBeFocused();
+  await expect(exportItem).toBeEnabled();
+  await page.keyboard.press('Enter');
+  const preview = page.getByRole('dialog', { name: 'Import preview' });
+  await expect(preview).toContainText('36');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.keyboard.press('Escape');
+  await expect(header.getByRole('button', { name: 'Import data', exact: true })).toBeFocused();
+
+  await page.setViewportSize({ width: 600, height: 820 });
+  await expect(files).toBeVisible();
+  await files.click();
+  await expect(filesMenu.getByRole('menuitem', { name: 'Export CSV', exact: true })).toBeVisible();
+  await filesMenu.getByRole('menuitem', { name: 'Export CSV', exact: true }).click();
+  await expect(page.getByText('Saved 2,000 activities to CSV.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(600);
+  await page.setViewportSize({ width: 480, height: 820 });
+  await expect(files).toBeVisible();
+  await expect(header.getByRole('heading', { name: 'GeoOps', exact: true })).toBeVisible();
+  await expect(header).not.toContainText('Operations workspace');
+  await screenshot(page, 'browser-480x820-header');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(480);
+  expect(pageErrors).toEqual([]);
+})
 
 test('browser IPC stand-in: failure recovery, native adapters, import preview and chart image bytes', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
@@ -327,7 +400,7 @@ test('browser IPC stand-in: failure recovery, native adapters, import preview an
 
   await page.getByRole('button', { name: 'Export CSV' }).click();
   await expect(page.getByText('Saved 36 activities to CSV.')).toBeVisible();
-  await page.getByRole('button', { name: 'Dataset details' }).click();
+  await page.getByRole('button', { name: 'Synthetic dataset details', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Dataset details' })).toContainText('WIB');
   await page.getByRole('button', { name: 'Restore bundled demo' }).click();
   await expect(totals).toHaveText('2,000');

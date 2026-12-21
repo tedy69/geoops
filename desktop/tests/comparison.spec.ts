@@ -49,8 +49,8 @@ test('desktop comparison supports periods, regions, zero baselines and responsiv
   await capture(page, 'desktop-comparison-regions');
 
   await page.getByRole('button', { name: 'Close Compare cohorts' }).click();
-  await page.getByRole('combobox', { name: 'Appearance' }).click();
-  await page.getByRole('option', { name: 'Dark', exact: true }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   const darkDialog = page.getByRole('dialog');
   await darkDialog.getByRole('button', { name: 'Regions', exact: true }).click();

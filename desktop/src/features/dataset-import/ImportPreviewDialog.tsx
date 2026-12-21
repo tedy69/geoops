@@ -8,7 +8,7 @@ export function ImportPreviewDialog({ preview, busy, error, returnFocus, onDisca
   preview: Preview;
   busy: boolean;
   error: string | null;
-  returnFocus: RefObject<HTMLButtonElement | null>;
+  returnFocus: RefObject<HTMLElement | null> | (() => HTMLElement | null);
   onDiscard: () => void;
   onApply: () => void;
 }) {

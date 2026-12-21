@@ -1,6 +1,12 @@
 # GeoOps progress
 
-## Current checkpoint · Native demo refresh (2026-12-21)
+## Current checkpoint · Desktop header action layout (2026-12-21)
+
+**Scope (P0-13 and P0-14, presentation only).** The desktop header now uses the shadcn-style Radix `DropdownMenu` wrapper in `desktop/src/shared/components/ui/dropdown-menu.tsx` without adding a package. At 1440px and 1024px, Appearance is an outline icon menu with System, Light, and Dark radio choices; the dataset control shows `Synthetic dataset` or `Local dataset` and keeps the full dataset name and counts in Dataset details; Import data and Export CSV stay direct. The redundant `Operations workspace` text and its separator are gone, and `GeoOps` is now the page heading. At 768px and below those two file actions move into a labelled `Files` menu with 44px rows and targets. No header text truncates, the workbench and filters remain unchanged, and the 12px/24px panel layout still has no horizontal overflow at 480px.
+
+**Checks.** `pnpm typecheck`, `pnpm lint`, and `pnpm test` (29 tests) passed. The full desktop Playwright suite passed 25 tests with mock IPC, including a new header test for 1440px, 600px, resize while Import preview is open, Escape focus restoration, and 480px; actual screenshots were reviewed at 1440px, 600px menu open, 480px, and dark 1024px/1440px. `git diff --check` passes. Native WKWebView and the packaged macOS header were not rerun; the existing v0.1.0 release assets and source tag predate this desktop presentation change and were not republished.
+
+## Native demo refresh (2026-12-21)
 
 **P0-21 demo deliverable.** The 4:00 local MP4 at `release/demo-refresh/GeoOps-0.1.0-native-demo-en.mp4` shows the native desktop investigation and file exchange, then Android playback, Nearby with simulated GPS, Network and `EV-240` after offline relaunch. The English cut uses English narration, on-screen captions, and six chapters. It reuses the native macOS footage because only documentation and a Rust test changed in the desktop tree. The [release manifest](RELEASE.md#demo-refresh-2026-12-21) records the build and output hashes; the [chapter index](REVIEW.md#four-minute-recording-outline) identifies the on-screen flows.
 
