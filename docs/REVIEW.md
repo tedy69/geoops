@@ -26,6 +26,8 @@ The current video is [**From Map to Field**](RELEASE.md#demo-refresh-2026-12-21)
 | 3:22 | Android: force-stop and relaunch in airplane mode with no active default network and open the same `EV-240` record. |
 | 3:45 | Summary of the desktop and Android workflows. |
 
+The desktop chapters use the refreshed native build with the shortened GeoOps header, Appearance icon menu, dataset control and direct file actions.
+
 ### Original Phase 08 recording
 
 Use the packaged macOS app, the installed debug APK and bundled data. Keep the system picker confined to a folder with the repo's synthetic CSV/GeoJSON example and scratch exports. Label the Android GPS fix as simulated.

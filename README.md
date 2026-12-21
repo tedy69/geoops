@@ -4,7 +4,7 @@ GeoOps helps operations managers, geospatial analysts and field officers answer 
 
 [Native macOS workbench](docs/screenshots/phase-07/native-1440x900.png) · [Android Home](docs/screenshots/phase-08/android-home.png) · [Release screenshots](docs/screenshots/phase-08/README.md) · [Personas, flows and wireframes](docs/EXPLORATION.md)
 
-[Download the Android debug APK and the four-minute English demo](https://github.com/tedy69/geoops/releases/tag/v0.1.0)
+[Download the macOS package, Android debug APK and four-minute English demo](https://github.com/tedy69/geoops/releases/tag/v0.1.0)
 
 | Task | Desktop | Android |
 | --- | --- | --- |
