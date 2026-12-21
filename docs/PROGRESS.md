@@ -4,9 +4,11 @@
 
 **P0-21 demo deliverable.** The 4:00 local MP4 at `release/demo-refresh/GeoOps-0.1.0-native-demo-en.mp4` shows the native desktop investigation and file exchange, then Android playback, Nearby with simulated GPS, Network and `EV-240` after offline relaunch. The English cut uses English narration, on-screen captions, and six chapters. It reuses the native macOS footage because only documentation and a Rust test changed in the desktop tree. The [release manifest](RELEASE.md#demo-refresh-2026-12-21) records the build and output hashes; the [chapter index](REVIEW.md#four-minute-recording-outline) identifies the on-screen flows.
 
-**Capture checks.** Ran `./gradlew :app:assembleDebug` from `mobile/` with JDK 17 and SDK 36 at `4788c21`. `aapt dump badging`, `apksigner verify --verbose`, `adb -s emulator-5554 install -r` and `adb -s emulator-5554 shell am start -W -n com.geoops.app/.MainActivity` passed. `adb shell screenrecord` captured the API 36 emulator. `dumpsys connectivity` showed no active default network before cold relaunch and after opening `EV-240`. The English cut uses the same capture. The updated video and matching APK are local; reviewer access and submission remain external.
+**Capture checks.** Ran `./gradlew :app:assembleDebug` from `mobile/` with JDK 17 and SDK 36 at `4788c21`. `aapt dump badging`, `apksigner verify --verbose`, `adb -s emulator-5554 install -r` and `adb -s emulator-5554 shell am start -W -n com.geoops.app/.MainActivity` passed. `adb shell screenrecord` captured the API 36 emulator. `dumpsys connectivity` showed no active default network before cold relaunch and after opening `EV-240`. The English cut uses the same capture.
 
 **English export checks.** FFmpeg decoded all 7,200 frames and the audio, checked visible frames for all 33 captions, and read back all six chapter starts. AVFoundation reopened the exported MP4.
+
+**GitHub handoff (P0-20, P0-21).** Pushed the README and release documentation at `3a44918`. `gh release download v0.1.0` retrieved both staged assets; `cmp` verified each against its local original. Published [GeoOps v0.1.0](https://github.com/tedy69/geoops/releases/tag/v0.1.0) while the repository was private. `gh release view` confirmed both files and the remote tag points to `3a44918`. The CI run on `4788c21` passed all four jobs; the release commit changes only documentation.
 
 ## Repository hosting and hosted CI (2026-12-19)
 
