@@ -49,4 +49,4 @@ To record a replacement desktop chapter, use macOS Screen Recording or `screenca
 
 ## Submission handoff
 
-The invitation defines the actual deadline. The brief says five working days from receipt, with questions due to the invitation contact at least two days before submission. The receipt date and applicable working-day calendar are not recorded here. The candidate should confirm those privately and rehearse the walkthrough. The repository is hosted privately at `tedy69/geoops`; granting reviewer access and emailing the link require explicit authorization. Keep the source brief, private notes and credentials out of the repository and attachments.
+The invitation defines the actual deadline. The brief says five working days from receipt, with questions due to the invitation contact at least two days before submission. The receipt date and applicable working-day calendar are not recorded here. The candidate should confirm those privately and rehearse the walkthrough. The repository is hosted publicly at `tedy69/geoops`; emailing the link requires explicit authorization. Keep the source brief, private notes and credentials out of the repository and attachments.
