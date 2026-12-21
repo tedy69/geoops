@@ -4,6 +4,8 @@ GeoOps helps operations managers, geospatial analysts and field officers answer 
 
 [Native macOS workbench](docs/screenshots/phase-07/native-1440x900.png) · [Android Home](docs/screenshots/phase-08/android-home.png) · [Release screenshots](docs/screenshots/phase-08/README.md) · [Personas, flows and wireframes](docs/EXPLORATION.md)
 
+[Download the Android debug APK and the four-minute English demo](https://github.com/tedy69/geoops/releases/tag/v0.1.0)
+
 | Task | Desktop | Android |
 | --- | --- | --- |
 | Filter and investigate | One workbench links charts, map, graph and records | One filter scope follows Home, Map, Network and Data |
@@ -70,4 +72,4 @@ See [architecture and data flow](docs/ARCHITECTURE.md), [technical decisions](do
 
 The stress fixture has 12,000 activities and 1,284 visible graph nodes. On an API 36 emulator with the Apple M4 host GPU, Android measured about 60 fps on Map and Records and 57 fps panning Network. SwiftShader fell below the interaction targets; physical-device performance remains unmeasured. The [performance report](docs/performance/PHASE_07.md) separates query timings, native WKWebView callback cadence and emulator frame measurements.
 
-The repository is hosted privately at [github.com/tedy69/geoops](https://github.com/tedy69/geoops). GitHub Actions CI verifies shared resources, builds the macOS and Windows desktop bundles and runs Android lint/JVM tests/APK assembly; hosted run [50452925274](https://github.com/tedy69/geoops/actions/runs/50452925274) passed all four jobs on commit `4173c8b`. The [release manifest](docs/RELEASE.md) indexes the local debug APK, macOS package and 3:49.5 native demo with checksums, plus verification evidence, accessibility limitations and hosted CI status; local release artifacts predate the Android playback refinement and must be rebuilt before submission. See [requirements](docs/REQUIREMENTS.md) for traceability.
+GitHub Actions CI verifies shared resources, builds the macOS and Windows desktop bundles and runs Android lint/JVM tests/APK assembly. Hosted run [50454520034](https://github.com/tedy69/geoops/actions/runs/50454520034) passed all four jobs on commit `4788c21`. See the [release manifest](docs/RELEASE.md) for build provenance, checksums and verification, and [requirements](docs/REQUIREMENTS.md) for traceability.

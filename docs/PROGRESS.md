@@ -1,6 +1,14 @@
 # GeoOps progress
 
-## Current checkpoint · Repository hosting and hosted CI (2026-12-19)
+## Current checkpoint · Native demo refresh (2026-12-21)
+
+**P0-21 demo deliverable.** The 4:00 local MP4 at `release/demo-refresh/GeoOps-0.1.0-native-demo-en.mp4` shows the native desktop investigation and file exchange, then Android playback, Nearby with simulated GPS, Network and `EV-240` after offline relaunch. The English cut uses English narration, on-screen captions, and six chapters. It reuses the native macOS footage because only documentation and a Rust test changed in the desktop tree. The [release manifest](RELEASE.md#demo-refresh-2026-12-21) records the build and output hashes; the [chapter index](REVIEW.md#four-minute-recording-outline) identifies the on-screen flows.
+
+**Capture checks.** Ran `./gradlew :app:assembleDebug` from `mobile/` with JDK 17 and SDK 36 at `4788c21`. `aapt dump badging`, `apksigner verify --verbose`, `adb -s emulator-5554 install -r` and `adb -s emulator-5554 shell am start -W -n com.geoops.app/.MainActivity` passed. `adb shell screenrecord` captured the API 36 emulator. `dumpsys connectivity` showed no active default network before cold relaunch and after opening `EV-240`. The English cut uses the same capture. The updated video and matching APK are local; reviewer access and submission remain external.
+
+**English export checks.** FFmpeg decoded all 7,200 frames and the audio, checked visible frames for all 33 captions, and read back all six chapter starts. AVFoundation reopened the exported MP4.
+
+## Repository hosting and hosted CI (2026-12-19)
 
 The local repository was pushed without history rewrite to the private GitHub repository [tedy69/geoops](https://github.com/tedy69/geoops) (`origin`, branch `main`). Two CI repairs were required: `dcd0e3d` locates `sdkmanager` under the hosted runner's Android SDK and accepts licenses before installing platform 36 and build-tools 35.0.0; `4173c8b` normalizes CRLF line endings in the Rust CSV rejection test so it mutates the fixture on Windows checkouts. Local Rust verification passed (`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`: 15 passed, 1 ignored). Hosted CI run [50452925274](https://github.com/tedy69/geoops/actions/runs/50452925274) for commit `4173c8b` passed all four jobs — `shared`, `Desktop (macos-15)`, `Desktop (windows-2025)` and `android` — and uploaded `geoops-macos-arm64`, `geoops-windows-x64` and `geoops-android-debug` artifacts. Android instrumentation remains local-only in the hosted matrix, and the Windows installer was built but its native runtime was not exercised. Remaining external actions: grant reviewer access, rebuild `release/phase-08/` artifacts from post-refinement Android source if delivering local files, and send the repository link/deadline before submission. See the [release manifest](RELEASE.md#hosted-repository-and-ci-2026-12-19).
 

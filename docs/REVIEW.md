@@ -15,9 +15,22 @@ The [exploration](EXPLORATION.md) is the standalone design deliverable: three pe
 
 ## Four-minute recording outline
 
+The current video is [**From Map to Field**](RELEASE.md#demo-refresh-2026-12-21), with English narration and on-screen English captions. Each chapter shows one decision or result, with cropped views for the map, graph and comparison.
+
+| Time | What the refreshed video shows |
+| --- | --- |
+| 0:00 | The investigation question and the synthetic dataset. |
+| 0:13 | Desktop: filter to 496 inspections, read the map, inspect asset A-40 and record `EV-240`, then compare two cohorts. |
+| 1:31 | Desktop: preview a 36-row CSV, save a CSV and chart PNG, then show the actual exported chart. |
+| 2:13 | Android: run the updated timeline, find Nearby assets with simulated location and inspect A-40 in Network. |
+| 3:22 | Android: force-stop and relaunch in airplane mode with no active default network and open the same `EV-240` record. |
+| 3:45 | Summary of the desktop and Android workflows. |
+
+### Original Phase 08 recording
+
 Use the packaged macOS app, the installed debug APK and bundled data. Keep the system picker confined to a folder with the repo's synthetic CSV/GeoJSON example and scratch exports. Label the Android GPS fix as simulated.
 
-The finished edit is `release/phase-08/GeoOps-0.1.0-native-demo.mp4` (**3:49.5**, 1280×720 H.264/AAC, synthesized narration): 0:00 title; 0:11 desktop linked workbench; 1:05 timeline, comparison and appearance; 1:51 native file workflow; 2:33 Android chapter; 3:37 architecture/testing summary. The Android source chapter remains at `release/phase-08/GeoOps-Android-demo.mp4` (64 seconds): Home and playback at 0:00–0:20, Map and Nearby at 0:20–0:42, Network at 0:42–0:52, and offline relaunch and record detail at 0:52–1:04.
+The archived edit is `release/phase-08/GeoOps-0.1.0-native-demo.mp4` (**3:49.5**, 1280×720 H.264/AAC, synthesized narration): 0:00 title; 0:11 desktop linked workbench; 1:05 timeline, comparison and appearance; 1:51 native file workflow; 2:33 Android chapter; 3:37 architecture/testing summary. The Android source chapter remains at `release/phase-08/GeoOps-Android-demo.mp4` (64 seconds): Home and playback at 0:00–0:20, Map and Nearby at 0:20–0:42, Network at 0:42–0:52, and offline relaunch and record detail at 0:52–1:04.
 
 Use the table below if recording a replacement take. Keep the native app recordings; do not substitute browser stand-in IPC or a screenshot montage for the native desktop and file-dialog footage.
 
